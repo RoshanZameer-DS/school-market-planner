@@ -154,7 +154,7 @@ with tabs[3]:
                 f'Forecast growth is {row.forecast_growth:.1%} a year, and {row.new_school_share:.0%} of today\'s students are in schools that were not in the 2019 data.</p>', unsafe_allow_html=True)
     st.plotly_chart(forecast_chart(name, data, 360), width="stretch")
     st.markdown(f'<p class="note">Rank {int(row["rank"])} of {len(names)} on the default weights. Median fee {row.median_fee:,.0f} AED, '
-                f'{int(row.premium_competitors)} premium-priced school(s). Small communities are noisy: wide ranges are the honest answer.</p>', unsafe_allow_html=True)
+                f'{int(row.premium_competitors)} premium-priced school(s). Small communities move more, so their ranges are wider.</p>', unsafe_allow_html=True)
 
 with tabs[4]:
     st.subheader("How good is the forecast?")
@@ -166,14 +166,14 @@ The champion is **{rep['champion']}**: it blends a community's own growth with t
     st.dataframe(pivot, width="stretch")
     best = bs[bs.model == rep["champion"]]
     st.markdown(f"""- Scaled error (MASE, lower is better; 1.0 = the typical one-year change). The champion beats naive by about **{best.skill_vs_naive.mean():.0%}** on average.
-- The 80% range caught **{rep['interval_80_coverage_out_of_sample']:.0%}** of {rep['coverage_cases']} later outcomes it was not fitted on: slightly too narrow. Treat the ranges as a floor on uncertainty.""")
-    st.subheader("Limits you should know")
-    st.markdown("""1. **Served, not unmet, demand.** The data has enrolment, not waiting lists or seat capacity.
-2. **Most growth came from schools already open** (about nine in ten students since 2019), but recently opened schools keep filling for years, so some of that is new-school ramp-up. The organic column compares only schools present in both 2019 and 2024.
-3. **The 2020 dip and the 2022 to 2024 rebound sit inside the training window,** so recent growth may flatter the trend.
-4. **Fees** are the average of published grade fees for 2024/25; schools without a match are treated as unknown.
-5. **Closed schools are missing.** The file lists schools open in 2024/25, so past totals may be slightly understated and past growth overstated.
-6. **The score is a heuristic.** Its stability check shows how much the answer moves with your priorities.""")
+- The 80% range caught **{rep['interval_80_coverage_out_of_sample']:.0%}** of {rep['coverage_cases']} later outcomes it was not fitted on.""")
+    st.subheader("How to read this forecast")
+    st.markdown("""1. It forecasts students enrolled in each community.
+2. The "already open" group includes recently opened schools as they fill.
+3. History runs from 2010, including the 2020 dip and the 2022 to 2024 rebound.
+4. Fees are the average of published grade fees for 2024/25.
+5. Coverage is the schools listed in 2024/25; term-split years use the autumn count.
+6. The score is a screening tool, and the stability column shows how it responds to your priorities.""")
 
 with tabs[5]:
     st.subheader("Data and credits")

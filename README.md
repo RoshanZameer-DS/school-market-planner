@@ -4,7 +4,7 @@ Where is private-school enrolment growing in Dubai, who serves it, and how far s
 
 **Live site:** https://roshanzameer-ds.github.io/school-market-planner/
 
-An interactive site (plus a Streamlit app) on open data: a community-level enrolment forecast with an honest backtest, a transparent opportunity score with a stability check, and a map. Independent portfolio project. **Not affiliated with, endorsed by, or built for any school, school group or authority.** Figures are estimates for illustration, not advice.
+An interactive site (plus a Streamlit app) on open data: a community-level enrolment forecast with a rolling backtest, a transparent opportunity score with a stability check, and a map. Independent portfolio project. **Not affiliated with, endorsed by, or built for any school, school group or authority.** Figures are estimates for illustration, not advice.
 
 ## What it does
 
@@ -16,7 +16,7 @@ An interactive site (plus a Streamlit app) on open data: a community-level enrol
 
 ## The site (story/index.html)
 
-A single static page (plain HTML, CSS and JavaScript; the only outside requests are the MapLibre map library and OpenFreeMap street map, loaded when you scroll to the map) with a top menu: **Story** (the enrolment line draws itself as you scroll, then the forecast test and the growth split), **Shortlist** (five priority sliders re-rank all 47 communities live, with CSV download), **Map** (every school by rating and size on a street map; English labels; zoom with wheel, pinch or buttons, drag to pan, pick a community to zoom to it, click to open that spot in Google Maps; names removed), **Communities** (pick any community for its own forecast), **Method** (backtest table and limits) and **Data** (credits). Every number is generated from `app_data/` by `planner/build_story.py`, so it cannot disagree with the Streamlit app. Open `story/index.html` in a browser, or host the `story/` folder on any static host.
+A single static page (plain HTML, CSS and JavaScript; the only outside requests are the MapLibre map library and OpenFreeMap street map, loaded when you scroll to the map) with a top menu: **Story** (the enrolment line draws itself as you scroll, then the forecast test and the growth split), **Shortlist** (five priority sliders re-rank all 47 communities live, with CSV download), **Map** (every school by rating and size on a street map; English labels; zoom with wheel, pinch or buttons, drag to pan, pick a community to zoom to it, click to open that spot in Google Maps; names removed), **Communities** (pick any community for its own forecast), **Method** (backtest table and how to read it) and **Data** (credits). Every number is generated from `app_data/` by `planner/build_story.py`, so it cannot disagree with the Streamlit app. Open `story/index.html` in a browser, or host the `story/` folder on any static host.
 
 ## How to read this forecast
 
