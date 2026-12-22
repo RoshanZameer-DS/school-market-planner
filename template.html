@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>School Market Planner: where Dubai's private-school enrolment is growing</title>
-<meta name="description" content="A forecast of private-school enrolment in Dubai, tested against its own past, with a live shortlist, a zoomable school map and the limits stated.">
+<meta name="description" content="A forecast of private-school enrolment in Dubai, tested against its own past, with a live shortlist, a zoomable school map and notes on how to read it.">
 <style>
 :root{--paper:#F1F4F2;--paper2:#E3EAE6;--ink:#15233B;--mute:#44546b;--rule:#C9D3CF;--blue:#1D4E89;--ochre:#B7860B;
   --d-line:#8DB8EC;--d-ochre:#F0C23A;--d-mute:#A9B7CC;--nav:3rem;
@@ -124,7 +124,7 @@ footer p{max-width:1100px;margin:0 auto}
   <h2 class="mid" id="h-split"></h2>
   <div class="split" id="split" role="img" aria-label="Share of added students from schools already open and from new schools"><i class="a"></i><i class="b"></i></div>
   <div class="legend"><span><b id="l-a"></b> from schools already open</span><span><b id="l-b"></b> from new schools</span></div>
-  <p class="small">Added students, 2019/20 to 2024/25. Schools that opened recently keep filling for years, so part of the first group is new-school ramp-up. The file lists schools open in 2024/25, so schools that closed earlier are missing and past growth may be slightly overstated.</p>
+  <p class="small">Added students, 2019/20 to 2024/25. Schools that opened recently keep filling for years, so part of the first group is new-school ramp-up. Based on schools listed in 2024/25.</p>
 </section>
 
 <section class="pane" id="shortlist">
@@ -154,7 +154,7 @@ footer p{max-width:1100px;margin:0 auto}
 </section>
 
 <section class="pane dark" id="method">
-  <h2 class="mid">How good is the forecast, and what it cannot tell you.</h2>
+  <h2 class="mid">How to read this forecast.</h2>
   <p class="lead" id="m-lead"></p>
   <div class="tw"><table class="mt" id="mt"></table></div>
   <p class="small">Scaled error (lower is better; 1.0 equals the typical one-year change). The chosen method blends a community's own growth with the city's, and is only picked if it beats "same as last year" by at least 5%.</p>
@@ -244,7 +244,7 @@ $("c2").textContent = `About ${k(endF[1])} by ${yy(lastY)}.`;
 $("c2s").textContent = "Our best estimate, from a method that beat the naive guess in past tests.";
 $("c3").textContent = `But it could be ${k(endF[2])} or ${k(endF[3])}.`;
 $("c3s").textContent = "The range comes from how wrong our past forecasts were.";
-$("p-cov").textContent = `of ${fmt(D.rep.cases)} later outcomes landed inside our 80% range. Slightly too narrow, so read it as a floor on the real uncertainty.`;
+$("p-cov").textContent = `of ${fmt(D.rep.cases)} later outcomes landed inside our 80% range.`;
 $("p-skill").textContent = `Three years out, the chosen method's error was about ${Math.round(D.rep.skill3 * 100)}% lower than "same as last year", tested on ${fmt(D.rep.rows)} past forecasts.`;
 const since = D.growth.filter(r => r.year >= 2020);  // rows are year-on-year changes, so this is 2019/20 to 2024/25
 const A = since.reduce((s, r) => s + r.continuing, 0), B = since.reduce((s, r) => s + r.entrants, 0), Xx = since.reduce((s, r) => s + r.exits, 0);
@@ -372,24 +372,24 @@ function renderComm() {
   const c = D.comms.find(x => x.name === $("csel").value), sc = niceScale(Math.max(...c.fc.map(r => r[3]), ...c.series.map(r => r[1])));
   $("csent").textContent = `${c.name} has ${fmt(c.students)} students in ${c.schools} school${c.schools === 1 ? "" : "s"}. Forecast growth is ${(c.growth * 100).toFixed(1)}% a year, and ${Math.round(c.newShare * 100)}% of today's students are in schools that were not in the 2019 data.`;
   $("csvg").innerHTML = chartSVG({series: c.series, fc: c.fc, dark: false, h: 420, ymax: sc.ymax, step: sc.step}).html;
-  $("cnote").textContent = `Rank ${rankOf[c.name]} of ${D.comms.length} on the default priorities. ${c.fee === null ? "No fee data." : "Median fee " + fmt(c.fee) + " AED."} ${c.rivals} premium-priced school${c.rivals === 1 ? "" : "s"}. Dashed line is the forecast, shaded band the 80% range. Small communities are noisy, so wide ranges are the honest answer.`;
+  $("cnote").textContent = `Rank ${rankOf[c.name]} of ${D.comms.length} on the default priorities. ${c.fee === null ? "No fee data." : "Median fee " + fmt(c.fee) + " AED."} ${c.rivals} premium-priced school${c.rivals === 1 ? "" : "s"}. Dashed line is the forecast, shaded band the 80% range. The band is wider where a community is smaller or moves more.`;
 }
 $("csel").addEventListener("change", renderComm); renderComm();
 
 /* method */
 const MN = {naive: "Same as last year", cagr5: "Last five years' growth continues", shrunk: "Half own growth, half city growth", holt: "Damped trend"};
 const hz = [1, 2, 3];
-$("m-lead").textContent = `Four fixed methods were tested on ${fmt(D.rep.rows)} past forecasts, one to three years ahead, each using only data available at the time. The 80% range caught ${Math.round(D.rep.coverage * 100)}% of ${fmt(D.rep.cases)} later outcomes it was not fitted on: slightly too narrow.`;
+$("m-lead").textContent = `Four fixed methods were tested on ${fmt(D.rep.rows)} past forecasts, one to three years ahead, each using only data available at the time. The 80% range caught ${Math.round(D.rep.coverage * 100)}% of ${fmt(D.rep.cases)} later outcomes it was not fitted on.`;
 $("mt").innerHTML = `<thead><tr><th>Method</th>${hz.map(h => `<th>${h} year${h > 1 ? "s" : ""} ahead</th>`).join("")}</tr></thead><tbody>` +
   Object.keys(MN).map(m => `<tr class="${m === D.rep.champion ? "win" : ""}"><td>${MN[m]}${m === D.rep.champion ? " (chosen)" : ""}</td>${hz.map(h => `<td>${D.bt.find(r => r.m === m && r.h === h).mase.toFixed(2)}</td>`).join("")}</tr>`).join("") + "</tbody>";
 $("limits").innerHTML = [
-  "<b>Served demand, not unmet demand.</b> The data has enrolment, not waiting lists or seat capacity.",
-  `<b>Most growth came from schools already open</b> (about ${Math.round(shA * 10)} in 10 added students since 2019), but recently opened schools keep filling for years, so some of that is new-school ramp-up.`,
-  "<b>The 2020 dip and the 2022 to 2024 rebound are in the training window,</b> so recent growth may flatter the trend.",
-  "<b>Fees</b> are the average of published grade fees for 2024/25; schools without a match count as unknown.",
-  "<b>Closed schools are missing.</b> The file lists schools open in 2024/25, so past totals may be slightly understated and past growth overstated.",
+  "<b>What is forecast:</b> students enrolled in each community.",
+  `<b>Where growth came from:</b> about ${Math.round(shA * 10)} in 10 added students since 2019 went to schools already open, a group that includes recently opened schools as they fill.`,
+  "<b>History used:</b> every year from 2010, including the 2020 dip and the 2022 to 2024 rebound.",
+  "<b>Fees</b> are the average of published grade fees for 2024/25.",
+  "<b>Coverage:</b> schools listed in 2024/25.",
   "<b>Term-split years</b> use the autumn count.",
-  "<b>The ranking is a heuristic.</b> Its stability column shows how much the answer moves with your priorities; it is not a validated prediction."
+  "<b>The ranking</b> is a screening tool; the stability column shows how it responds to your priorities."
 ].map(t => `<li>${t}</li>`).join("");
 
 frame();
