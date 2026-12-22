@@ -38,7 +38,7 @@ def test_no_emails_phones_or_school_names_in_public_data():
     if not db.exists():
         pytest.skip("silver database not built")
     names = [r[0].lower() for r in duckdb.connect(str(db), read_only=True).execute("select school from schools").fetchall()]
-    for p in [*ROOT.glob("app_data/*.csv"), *ROOT.glob("story/*.html")]:
+    for p in [*ROOT.glob("app_data/*.csv"), *ROOT.glob("app_data/*.json"), *ROOT.glob("story/*.html")]:
         t = _text(p)
         assert not re.search(r"[\w.]+@[\w.]+\.[A-Za-z]{2,}", t), p.name  # letters-only ending, so "lib@4.7.1" is not an email
         assert not re.search(r"(?<![\d.])\+?971[\d\s-]{7,}", t), p.name

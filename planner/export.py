@@ -52,7 +52,9 @@ def run(db=DB, out=OUT):
     for name, df in files.items():
         df.to_csv(out / name, index=False)
     for name in ("forecast_report.json", "dq_report.json"):
-        (out / name).write_text((ROOT / "data" / name).read_text(encoding="utf-8"), encoding="utf-8")
+        report = json.loads((ROOT / "data" / name).read_text(encoding="utf-8"))
+        report.pop("unmatched_schools_sample", None)  # real school names stay private
+        (out / name).write_text(json.dumps(report, indent=2), encoding="utf-8")
     return {k: len(v) for k, v in files.items()}
 
 
