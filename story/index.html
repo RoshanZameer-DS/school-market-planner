@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Market Planner: where Dubai's private-school enrolment is growing</title>
+<meta name="description" content="A forecast of private-school enrolment in Dubai, tested against its own past, with a live shortlist, a zoomable school map and the limits stated.">
+<style>
+:root{--paper:#F1F4F2;--paper2:#E3EAE6;--ink:#15233B;--mute:#44546b;--rule:#C9D3CF;--blue:#1D4E89;--ochre:#B7860B;
+  --d-line:#8DB8EC;--d-ochre:#F0C23A;--d-mute:#A9B7CC;--nav:3rem;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+section,header{scroll-margin-top:var(--nav)}
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:20;display:flex;align-items:center;gap:1.6rem;padding:0 clamp(1rem,4vw,3rem);
+  background:rgba(241,244,242,.82);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(21,35,59,.08);overflow-x:auto;white-space:nowrap}
+nav b{font-weight:650;font-size:.95rem;margin-right:auto;letter-spacing:-.01em}
+nav a{color:var(--mute);text-decoration:none;font-size:.88rem}
+nav a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,svg:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+@media(max-width:640px){nav b{display:none}}
+.pane{padding:clamp(4rem,12vh,9rem) clamp(1.25rem,6vw,6rem)}
+.pane>*{width:min(100%,1100px);margin-left:max(0px,calc((100% - 1100px)/2));margin-right:auto}
+.dark{background:var(--ink);color:var(--paper)}
+.tint{background:var(--paper2)}
+.big{font-size:clamp(2.3rem,7.2vw,6.4rem);font-weight:650;letter-spacing:-.035em;line-height:1.03;max-width:13em}
+.mid{font-size:clamp(1.8rem,4.4vw,3.6rem);font-weight:650;letter-spacing:-.028em;line-height:1.08;max-width:18em}
+.lead{font-size:clamp(1.05rem,1.7vw,1.4rem);color:var(--mute);max-width:34em;margin-top:1.4rem}
+.dark .lead{color:var(--d-mute)}
+.small{font-size:.9rem;color:var(--mute);max-width:60ch;margin-top:1.2rem}
+.dark .small{color:var(--d-mute)}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.hero .name{font-size:1rem;font-weight:600;color:var(--mute);margin-bottom:1.6rem}
+.cue{margin-top:3rem;font-size:.95rem;color:var(--mute)}
+.stage{height:440vh;background:var(--ink);color:var(--paper)}
+.pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:calc(var(--nav) + clamp(.6rem,2vh,2rem)) clamp(1.25rem,6vw,6rem) clamp(1rem,3vh,2rem)}
+.caps{position:relative;min-height:clamp(8rem,25vh,11rem);max-width:1100px;width:100%;margin-inline:auto}
+.cap{position:absolute;inset:0 auto auto 0;opacity:0;transition:opacity .45s ease;max-width:30em}
+.cap.on{opacity:1}
+.cap b{display:block;font-size:clamp(1.5rem,min(4.4vw,7.5vh),3.5rem);font-weight:650;letter-spacing:-.03em;line-height:1.06}
+.cap span{display:block;margin-top:.6rem;font-size:clamp(.95rem,min(1.5vw,2.6vh),1.25rem);color:var(--d-mute)}
+.chart{flex:1;min-height:0;max-width:1100px;width:100%;margin-inline:auto}
+.chart svg{width:100%;height:100%;display:block}
+.lbl{fill:var(--paper);font-size:15px;font-weight:600}
+.proof{display:flex;flex-wrap:wrap;gap:2rem 4rem;align-items:flex-end;margin-top:2.4rem}
+.num{font-size:clamp(4rem,14vw,10rem);font-weight:650;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+.num small{font-size:.4em;letter-spacing:-.02em}
+.proof p{max-width:24em;font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--mute)}
+.split{display:flex;height:clamp(3rem,8vw,5.5rem);border-radius:.35rem;overflow:hidden;margin-top:2.6rem;background:rgba(255,255,255,.08)}
+.split i{display:block;height:100%;width:0}
+.split .a{background:var(--d-line)}.split .b{background:var(--d-ochre)}
+.legend{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-top:1rem;font-size:1rem}
+.legend b{font-weight:650}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:1rem 1.6rem;margin-top:2.2rem}
+.ctl label{display:block;font-size:.88rem;font-weight:600}
+.ctl output{font-weight:400;color:var(--mute);margin-left:.3rem}
+.ctl input[type=range]{width:100%;margin-top:.5rem;accent-color:var(--blue)}
+select{font:inherit;font-size:1rem;padding:.65rem 1rem;border-radius:.6rem;border:1px solid var(--rule);background:#fff;color:var(--ink);max-width:100%}
+.tw{overflow-x:auto;margin-top:1.8rem;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:46rem;font-variant-numeric:tabular-nums}
+th{font-size:.8rem;font-weight:600;color:var(--mute);text-align:right;padding:.6rem .8rem;border-bottom:1px solid var(--ink)}
+td{padding:.85rem .8rem;border-bottom:1px solid var(--rule);text-align:right;font-size:.98rem}
+th:nth-child(1),td:nth-child(1){text-align:left;width:2.6rem;color:var(--mute)}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td:nth-child(2){font-weight:650;font-size:1.05rem}
+.mini{display:inline-block;width:4.2rem;height:.45rem;border-radius:1rem;background:var(--rule);vertical-align:middle;margin-right:.5rem;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--blue)}
+.link{background:none;border:0;padding:0;font:inherit;font-size:.95rem;color:var(--blue);text-decoration:underline;cursor:pointer;margin-top:1.2rem}
+.mapbox{position:relative;margin-top:1.8rem;height:clamp(24rem,75vh,46rem);background:#EEF2F5;border-radius:.8rem;border:1px solid var(--rule);overflow:hidden}
+#gmap{position:absolute;inset:0}
+.mapbox .maplibregl-ctrl-group button{width:2.6rem;height:2.6rem}
+.key{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:1rem;font-size:.92rem;color:var(--mute)}
+.key i{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.4rem;vertical-align:-.1rem;border:1px solid rgba(21,35,59,.5)}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--paper);padding:.55rem .8rem;border-radius:.5rem;font-size:.85rem;line-height:1.35;max-width:16rem;display:none}
+.mt{margin-top:2rem;min-width:32rem}
+.mt th{color:var(--d-mute);border-bottom-color:var(--d-mute)}
+.mt td{border-bottom-color:rgba(255,255,255,.14)}
+.mt tr.win td{font-weight:650}
+.mt th:nth-child(1),.mt td:nth-child(1){width:auto;color:inherit}
+.limits{list-style:none;padding:0;margin-top:2.4rem;display:grid;gap:1.5rem;max-width:44em}
+.limits li{font-size:clamp(1.02rem,1.6vw,1.25rem);line-height:1.45}
+.limits b{font-weight:650}
+.sent{font-size:clamp(1.4rem,3vw,2.15rem);line-height:1.25;font-weight:600;letter-spacing:-.02em;max-width:26em;margin-top:2rem}
+.cc{margin-top:1.4rem}
+.cc svg{width:100%;height:auto;display:block}
+.credit p{margin-top:1rem;max-width:62ch;font-size:1.02rem;color:var(--mute)}
+.credit b{color:var(--ink)}
+footer{padding:2.4rem clamp(1.25rem,6vw,6rem);background:var(--ink);color:var(--d-mute);font-size:.85rem}
+footer p{max-width:1100px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cap{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><b>School Market Planner</b><a href="#top">Story</a><a href="#shortlist">Shortlist</a><a href="#map">Map</a><a href="#communities">Communities</a><a href="#method">Method</a><a href="#data">Data</a></nav>
+
+<header class="pane hero" id="top">
+  <p class="name">School Market Planner</p>
+  <h1 class="big" id="h-hero"></h1>
+  <p class="lead">Where is that growing, and how far should you trust the forecast?</p>
+  <p class="cue">Keep scrolling. The chart builds as you go.</p>
+</header>
+
+<section class="stage" id="stage" aria-label="Enrolment history and forecast">
+  <div class="pin">
+    <div class="caps">
+      <div class="cap"><b id="c0"></b><span id="c0s"></span></div>
+      <div class="cap"><b id="c1"></b><span id="c1s"></span></div>
+      <div class="cap"><b id="c2"></b><span id="c2s"></span></div>
+      <div class="cap"><b id="c3"></b><span id="c3s"></span></div>
+    </div>
+    <div class="chart"><svg id="svg" viewBox="0 0 1000 520" role="img" aria-label="Line chart of private-school enrolment in Dubai from 2010 to 2024 with a dashed forecast to 2027 and a shaded 80 percent range"></svg></div>
+  </div>
+</section>
+
+<section class="pane">
+  <h2 class="mid">We tested the forecast on its own past before showing it.</h2>
+  <div class="proof"><div class="num" id="n-cov">0<small>%</small></div><p id="p-cov"></p></div>
+  <p class="lead" id="p-skill"></p>
+  <p class="small">Each past forecast used only the data available at that time. A method is chosen only if it beats "same as last year" by at least 5%.</p>
+</section>
+
+<section class="pane dark">
+  <h2 class="mid" id="h-split"></h2>
+  <div class="split" id="split" role="img" aria-label="Share of added students from schools already open and from new schools"><i class="a"></i><i class="b"></i></div>
+  <div class="legend"><span><b id="l-a"></b> from schools already open</span><span><b id="l-b"></b> from new schools</span></div>
+  <p class="small">Added students, 2019/20 to 2024/25. Schools that opened recently keep filling for years, so part of the first group is new-school ramp-up. The file lists schools open in 2024/25, so schools that closed earlier are missing and past growth may be slightly overstated.</p>
+</section>
+
+<section class="pane" id="shortlist">
+  <h2 class="mid">Where to look first, if you were opening a premium school.</h2>
+  <p class="lead">A screening list, not a verdict. Move the sliders to say what matters to you; the ranking updates. The last column is how often a community stays in the top five when the priorities are shuffled 1,000 times, so low means the ranking depends on what you care about.</p>
+  <div class="ctl" id="ctl"></div>
+  <div class="tw"><table id="tbl"></table></div>
+  <button class="link" id="csv" type="button">Download the full ranking (CSV)</button>
+  <p class="small">Each part is a percentile rank among the communities; unknown values count as neutral. Growth is the compound annual rate to 2027/28. A dash in organic growth means fewer than three schools existed in both 2019 and 2024.</p>
+</section>
+
+<section class="pane tint" id="map">
+  <h2 class="mid">Every school, by rating and size.</h2>
+  <p class="lead">Dark means a better inspection rating, bigger means more students. Names are removed. Scroll or pinch to zoom, drag to pan, or pick a community to zoom to it. Hover a dot for details. Click a school, or anywhere on the map, to open that spot in Google Maps.</p>
+  <div class="ctl"><div><label for="mapsel">Zoom to a community</label><select id="mapsel"></select></div></div>
+  <div class="mapbox"><div id="gmap" aria-label="Map of private schools in Dubai, sized by enrolment and shaded by inspection rating"></div></div>
+  <div class="key" id="mapkey"></div>
+  <p class="small" id="mapnote"></p>
+</section>
+
+<section class="pane" id="communities">
+  <h2 class="mid">Pick any community.</h2>
+  <div class="ctl"><div><label for="csel">Community</label><select id="csel"></select></div></div>
+  <p class="sent" id="csent"></p>
+  <div class="cc"><svg id="csvg" viewBox="0 0 1000 420" role="img" aria-label="Enrolment history and forecast for the selected community"></svg></div>
+  <p class="small" id="cnote"></p>
+</section>
+
+<section class="pane dark" id="method">
+  <h2 class="mid">How good is the forecast, and what it cannot tell you.</h2>
+  <p class="lead" id="m-lead"></p>
+  <div class="tw"><table class="mt" id="mt"></table></div>
+  <p class="small">Scaled error (lower is better; 1.0 equals the typical one-year change). The chosen method blends a community's own growth with the city's, and is only picked if it beats "same as last year" by at least 5%.</p>
+  <ul class="limits" id="limits"></ul>
+</section>
+
+<section class="pane credit" id="data">
+  <h2 class="mid">Data and credits.</h2>
+  <p><b>Source.</b> School, enrolment, inspection-rating and fee data from the Knowledge and Human Development Authority (KHDA) Dubai private-schools open data, November 2025 release. Used under the authority's open-data terms for non-profit purposes; the original data is not altered.</p>
+  <p><b>Map data.</b> Street map by OpenFreeMap and OpenMapTiles, drawn with the MapLibre library; map data by OpenStreetMap contributors (ODbL), which was also used to cross-check school locations. These load only when you scroll to the map. Clicking the map opens Google Maps in a new tab.</p>
+  <p><b>Privacy.</b> This page and its data hold no school names, contact details or principal names; schools are anonymous IDs. Their locations are real, so opening one in Google Maps shows which school it is.</p>
+  <p><b>Independent project.</b> Not affiliated with, endorsed by, or built for any school, school group or authority. Figures are estimates for illustration, not advice.</p>
+</section>
+<footer><p>School Market Planner. Independent portfolio project.</p></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const D = {"city":{"series":[[2010,175750],[2011,190676],[2012,207250],[2013,226346],[2014,237027],[2015,246342],[2016,255272],[2017,263308],[2018,271975],[2019,284792],[2020,272030],[2021,287141],[2022,325177],[2023,364794],[2024,387381]],"fc":[[2025,411965,378650,471945],[2026,438109,382827,583465],[2027,465913,388769,660329]]},"growth":[{"year":2011,"continuing":12016.0,"entrants":2910.0,"exits":-0.0},{"year":2012,"continuing":15826.0,"entrants":748.0,"exits":-0.0},{"year":2013,"continuing":16812.0,"entrants":2284.0,"exits":-0.0},{"year":2014,"continuing":7178.0,"entrants":3503.0,"exits":-0.0},{"year":2015,"continuing":8385.0,"entrants":1556.0,"exits":-626.0},{"year":2016,"continuing":4016.0,"entrants":4914.0,"exits":-0.0},{"year":2017,"continuing":6785.0,"entrants":1251.0,"exits":-0.0},{"year":2018,"continuing":4388.0,"entrants":4279.0,"exits":-0.0},{"year":2019,"continuing":11384.0,"entrants":1433.0,"exits":-0.0},{"year":2020,"continuing":-13557.0,"entrants":795.0,"exits":-0.0},{"year":2021,"continuing":13219.0,"entrants":1892.0,"exits":-0.0},{"year":2022,"continuing":34384.0,"entrants":3652.0,"exits":-0.0},{"year":2023,"continuing":37330.0,"entrants":2287.0,"exits":-0.0},{"year":2024,"continuing":20602.0,"entrants":1985.0,"exits":-0.0}],"comms":[{"series":[[2013,327],[2014,515],[2015,610],[2016,716],[2017,802],[2018,992],[2019,1406],[2020,1530],[2021,2006],[2022,2557],[2023,3445],[2024,3809]],"fc":[[2025,4311,3962,4938],[2026,4879,4263,6497],[2027,5521,4607,7825]],"name":"Dubai Sports City","students":3809,"schools":4,"growth":0.131731,"organic":0.088352,"newShare":0.436,"fee":68630.71,"gap":0.290627,"rivals":2,"top5":0.487,"rank":1},{"series":[[2010,1907],[2011,2309],[2012,2432],[2013,2758],[2014,2554],[2015,3041],[2016,3205],[2017,3111],[2018,3110],[2019,3479],[2020,3279],[2021,2881],[2022,3936],[2023,6250],[2024,5751]],"fc":[[2025,6238,5733,7146],[2026,6765,5912,9010],[2027,7338,6123,10400]],"name":"Muhaisanah Fourth","students":5751,"schools":4,"growth":0.084607,"organic":0.105752,"newShare":0.0,"fee":17630.73,"gap":1.0,"rivals":0,"top5":0.703,"rank":2},{"series":[[2013,51],[2014,159],[2015,454],[2016,526],[2017,932],[2018,1300],[2019,1535],[2020,1936],[2021,2891],[2022,4316],[2023,5028],[2024,5633]],"fc":[[2025,6375,5860,7303],[2026,7215,6304,9609],[2027,8165,6813,11572]],"name":"Meydan City","students":5633,"schools":4,"growth":0.131731,"organic":0.230938,"newShare":0.23,"fee":71374.49,"gap":0.0,"rivals":3,"top5":0.387,"rank":3},{"series":[[2013,1278],[2014,2226],[2015,2969],[2016,3325],[2017,3338],[2018,3360],[2019,3652],[2020,3370],[2021,4498],[2022,6212],[2023,7158],[2024,7372]],"fc":[[2025,8162,7502,9350],[2026,9036,7896,12034],[2027,10005,8348,14179]],"name":"Al Khail","students":7372,"schools":3,"growth":0.107146,"organic":0.150829,"newShare":0.0,"fee":64516.8,"gap":0.304666,"rivals":2,"top5":0.435,"rank":4},{"series":[[2010,318],[2011,397],[2012,366],[2013,393],[2014,528],[2015,564],[2016,540],[2017,570],[2018,559],[2019,1258],[2020,1467],[2021,1774],[2022,2184],[2023,2588],[2024,2618]],"fc":[[2025,2908,2673,3331],[2026,3229,2822,4301],[2027,3587,2993,5084]],"name":"Al Twar Second","students":2618,"schools":2,"growth":0.110663,"organic":null,"newShare":0.0,"fee":35770.7,"gap":1.0,"rivals":0,"top5":0.595,"rank":5},{"series":[[2014,934],[2015,1853],[2016,2456],[2017,3046],[2018,2900],[2019,2499],[2020,2215],[2021,2722],[2022,3446],[2023,3928],[2024,4066]],"fc":[[2025,4403,4047,5044],[2026,4768,4166,6350],[2027,5163,4308,7317]],"name":"Motor City","students":4066,"schools":1,"growth":0.082856,"organic":null,"newShare":0.0,"fee":46302.0,"gap":1.0,"rivals":0,"top5":0.585,"rank":6},{"series":[[2010,598],[2011,653],[2012,736],[2013,950],[2014,947],[2015,864],[2016,843],[2017,820],[2018,831],[2019,868],[2020,822],[2021,1078],[2022,1495],[2023,1743],[2024,2040]],"fc":[[2025,2295,2109,2629],[2026,2582,2256,3438],[2027,2904,2423,4116]],"name":"Hor Al Anz","students":2040,"schools":2,"growth":0.124919,"organic":null,"newShare":0.528,"fee":10730.1,"gap":1.0,"rivals":0,"top5":0.294,"rank":7},{"series":[[2010,2029],[2011,2118],[2012,2198],[2013,2450],[2014,2060],[2015,2081],[2016,2269],[2017,2552],[2018,3018],[2019,3491],[2020,2927],[2021,3395],[2022,4015],[2023,4735],[2024,5326]],"fc":[[2025,5730,5266,6564],[2026,6164,5386,8209],[2027,6631,5533,9399]],"name":"Nadd Al Shiba Third","students":5326,"schools":3,"growth":0.075808,"organic":0.088154,"newShare":0.0,"fee":49321.43,"gap":0.507886,"rivals":1,"top5":0.105,"rank":8},{"series":[[2015,307],[2016,476],[2017,885],[2018,1025],[2019,1064],[2020,1244],[2021,1796],[2022,2016],[2023,2103],[2024,2142]],"fc":[[2025,2371,2179,2716],[2026,2624,2293,3495],[2027,2904,2424,4116]],"name":"Jumeirah Park","students":2142,"schools":1,"growth":0.106834,"organic":null,"newShare":0.0,"fee":89028.87,"gap":0.0,"rivals":1,"top5":0.221,"rank":9},{"series":[[2010,6571],[2011,7087],[2012,7369],[2013,7747],[2014,7909],[2015,8149],[2016,7968],[2017,7904],[2018,9350],[2019,10185],[2020,9485],[2021,9538],[2022,11064],[2023,12728],[2024,13895]],"fc":[[2025,14781,13586,16933],[2026,15724,13740,20941],[2027,16727,13957,23706]],"name":"Al Mizhar First","students":13895,"schools":7,"growth":0.063778,"organic":0.064093,"newShare":0.0,"fee":31706.58,"gap":1.0,"rivals":0,"top5":0.392,"rank":10},{"series":[[2010,1465],[2011,1602],[2012,1959],[2013,2378],[2014,2819],[2015,2998],[2016,2939],[2017,2979],[2018,2960],[2019,3077],[2020,2927],[2021,3593],[2022,4072],[2023,4623],[2024,5259]],"fc":[[2025,5723,5261,6557],[2026,6229,5443,8295],[2027,6779,5656,9608]],"name":"Mirdif","students":5259,"schools":5,"growth":0.088308,"organic":0.022316,"newShare":0.347,"fee":43850.5,"gap":0.584332,"rivals":0,"top5":0.09,"rank":11},{"series":[[2011,771],[2012,2279],[2013,3400],[2014,3789],[2015,4345],[2016,4848],[2017,5331],[2018,5824],[2019,6479],[2020,6841],[2021,7795],[2022,8763],[2023,9318],[2024,9774]],"fc":[[2025,10503,9654,12032],[2026,11286,9862,15031],[2027,12128,10120,17189]],"name":"Dubai Land","students":9774,"schools":5,"growth":0.074585,"organic":0.085708,"newShare":0.0,"fee":58909.93,"gap":0.800082,"rivals":3,"top5":0.088,"rank":12},{"series":[[2010,3832],[2011,4288],[2012,4252],[2013,4465],[2014,5238],[2015,6591],[2016,8972],[2017,11351],[2018,13000],[2019,14396],[2020,14900],[2021,17399],[2022,19221],[2023,20821],[2024,22294]],"fc":[[2025,24020,22078,27518],[2026,25880,22615,34467],[2027,27885,23268,39520]],"name":"Al Barsha Second","students":22294,"schools":11,"growth":0.077438,"organic":0.076221,"newShare":0.068,"fee":64733.19,"gap":0.369023,"rivals":7,"top5":0.068,"rank":13},{"series":[[2015,252],[2016,608],[2017,924],[2018,1132],[2019,1146],[2020,1136],[2021,1401],[2022,1709],[2023,2155],[2024,2610]],"fc":[[2025,2926,2690,3352],[2026,3281,2867,4370],[2027,3679,3070,5214]],"name":"Dubai Healthcare City","students":2610,"schools":1,"growth":0.1212,"organic":null,"newShare":0.0,"fee":null,"gap":0.0,"rivals":0,"top5":0.076,"rank":14},{"series":[[2010,1086],[2011,1515],[2012,2353],[2013,3217],[2014,4289],[2015,5014],[2016,5091],[2017,5214],[2018,5509],[2019,5731],[2020,5434],[2021,6201],[2022,7196],[2023,8145],[2024,8846]],"fc":[[2025,9528,8757,10915],[2026,10262,8967,13667],[2027,11053,9223,15666]],"name":"Dubai Investment Park First","students":8846,"schools":6,"growth":0.077079,"organic":0.080033,"newShare":0.048,"fee":42944.91,"gap":0.799457,"rivals":2,"top5":0.0,"rank":15},{"series":[[2010,2203],[2011,2169],[2012,2236],[2013,2271],[2014,2413],[2015,2821],[2016,2994],[2017,3699],[2018,4318],[2019,4588],[2020,4379],[2021,5434],[2022,6100],[2023,6660],[2024,7372]],"fc":[[2025,7973,7328,9133],[2026,8622,7534,11483],[2027,9325,7781,13216]],"name":"Al Barsha South First","students":7372,"schools":3,"growth":0.081478,"organic":null,"newShare":0.202,"fee":67182.27,"gap":0.202387,"rivals":2,"top5":0.047,"rank":16},{"series":[[2013,352],[2014,899],[2015,1170],[2016,1533],[2017,1399],[2018,1356],[2019,1396],[2020,1333],[2021,1394],[2022,1858],[2023,1967],[2024,2083]],"fc":[[2025,2236,2055,2561],[2026,2400,2097,3196],[2027,2576,2150,3651]],"name":"Al Qouz Fourth","students":2083,"schools":2,"growth":0.073396,"organic":null,"newShare":0.0,"fee":24777.84,"gap":1.0,"rivals":0,"top5":0.002,"rank":17},{"series":[[2010,2718],[2011,3269],[2012,3570],[2013,4315],[2014,4774],[2015,5468],[2016,5651],[2017,5674],[2018,5770],[2019,5751],[2020,5578],[2021,5593],[2022,6467],[2023,6738],[2024,7303]],"fc":[[2025,7713,7090,8836],[2026,8147,7119,10850],[2027,8605,7180,12195]],"name":"Al Warqa Fourth","students":7303,"schools":3,"growth":0.056202,"organic":null,"newShare":0.099,"fee":47184.07,"gap":1.0,"rivals":0,"top5":0.205,"rank":18},{"series":[[2010,6394],[2011,7071],[2012,8426],[2013,9236],[2014,9114],[2015,8970],[2016,8833],[2017,8841],[2018,8619],[2019,8629],[2020,7717],[2021,7198],[2022,7756],[2023,10642],[2024,11623]],"fc":[[2025,12349,11350,14146],[2026,13119,11464,17472],[2027,13938,11630,19754]],"name":"Muhaisnah First","students":11623,"schools":6,"growth":0.062422,"organic":0.061382,"newShare":0.0,"fee":12193.0,"gap":1.0,"rivals":0,"top5":0.092,"rank":19},{"series":[[2010,1291],[2011,1355],[2012,1330],[2013,1366],[2014,1370],[2015,1437],[2016,1600],[2017,1758],[2018,1854],[2019,1929],[2020,2099],[2021,2266],[2022,2476],[2023,2725],[2024,2903]],"fc":[[2025,3119,2867,3573],[2026,3351,2928,4462],[2027,3600,3004,5102]],"name":"Arabian Ranches","students":2903,"schools":2,"growth":0.074323,"organic":null,"newShare":0.0,"fee":65736.45,"gap":0.0,"rivals":1,"top5":0.007,"rank":20},{"series":[[2010,2744],[2011,2682],[2012,3006],[2013,2908],[2014,2474],[2015,2469],[2016,2769],[2017,2806],[2018,2724],[2019,2789],[2020,2709],[2021,2887],[2022,3148],[2023,3609],[2024,3824]],"fc":[[2025,4070,3741,4662],[2026,4332,3785,5769],[2027,4610,3847,6534]],"name":"Umm Suqeim First","students":3824,"schools":2,"growth":0.06431,"organic":null,"newShare":0.0,"fee":56891.6,"gap":0.0,"rivals":0,"top5":0.018,"rank":21},{"series":[[2010,4099],[2011,4466],[2012,5199],[2013,5421],[2014,5713],[2015,5758],[2016,5886],[2017,6222],[2018,6610],[2019,6595],[2020,6115],[2021,6619],[2022,7290],[2023,8265],[2024,8870]],"fc":[[2025,9422,8660,10794],[2026,10009,8746,13330],[2027,10632,8872,15069]],"name":"Al Barsha First","students":8870,"schools":5,"growth":0.062263,"organic":0.061064,"newShare":0.0,"fee":55496.9,"gap":0.56009,"rivals":2,"top5":0.0,"rank":22},{"series":[[2010,1177],[2011,1234],[2012,1352],[2013,1325],[2014,769],[2015,702],[2016,628],[2017,771],[2018,1391],[2019,1745],[2020,1609],[2021,1703],[2022,2358],[2023,2829],[2024,2855]],"fc":[[2025,3093,2843,3544],[2026,3351,2929,4463],[2027,3631,3030,5146]],"name":"Al Karama","students":2855,"schools":5,"growth":0.083468,"organic":-0.001494,"newShare":0.393,"fee":10040.93,"gap":1.0,"rivals":0,"top5":0.038,"rank":23},{"series":[[2010,20837],[2011,21007],[2012,21864],[2013,22621],[2014,23193],[2015,23215],[2016,23711],[2017,23790],[2018,23787],[2019,24495],[2020,22820],[2021,22967],[2022,26351],[2023,30594],[2024,32460]],"fc":[[2025,34430,31646,39443],[2026,36520,31912,48636],[2027,38736,32322,54900]],"name":"Al Qusais First","students":32460,"schools":17,"growth":0.060693,"organic":0.057636,"newShare":0.001,"fee":14007.57,"gap":0.914449,"rivals":0,"top5":0.002,"rank":24},{"series":[[2010,3700],[2011,3928],[2012,4248],[2013,4426],[2014,4621],[2015,4791],[2016,4772],[2017,4798],[2018,4765],[2019,4893],[2020,4938],[2021,5315],[2022,5741],[2023,6104],[2024,6422]],"fc":[[2025,6805,6255,7796],[2026,7211,6301,9604],[2027,7642,6376,10830]],"name":"Al Safa First","students":6422,"schools":4,"growth":0.059677,"organic":0.055891,"newShare":0.0,"fee":58439.62,"gap":0.394737,"rivals":1,"top5":0.0,"rank":25},{"series":[[2011,1512],[2012,2889],[2013,4729],[2014,5382],[2015,6224],[2016,6539],[2017,6407],[2018,5946],[2019,5760],[2020,4740],[2021,5288],[2022,6779],[2023,7595],[2024,7964]],"fc":[[2025,8483,7797,9718],[2026,9036,7896,12035],[2027,9626,8032,13642]],"name":"Dubai Silicon Oasis","students":7964,"schools":3,"growth":0.065203,"organic":null,"newShare":0.035,"fee":37701.75,"gap":0.464465,"rivals":1,"top5":0.0,"rank":26},{"series":[[2010,7555],[2011,8116],[2012,9103],[2013,10041],[2014,9798],[2015,9596],[2016,9581],[2017,9508],[2018,9381],[2019,9283],[2020,9036],[2021,9104],[2022,10151],[2023,11015],[2024,11940]],"fc":[[2025,12627,11606,14466],[2026,13354,11669,17784],[2027,14122,11784,20015]],"name":"Al Nahda Second","students":11940,"schools":6,"growth":0.057546,"organic":0.051631,"newShare":0.0,"fee":15865.02,"gap":1.0,"rivals":0,"top5":0.0,"rank":27},{"series":[[2010,685],[2011,1107],[2012,1529],[2013,1599],[2014,1783],[2015,1836],[2016,1840],[2017,2057],[2018,2150],[2019,2083],[2020,2012],[2021,2071],[2022,2598],[2023,3001],[2024,3131]],"fc":[[2025,3363,3091,3853],[2026,3613,3157,4811],[2027,3881,3238,5500]],"name":"Jumeirah Village Circle (South)","students":3131,"schools":1,"growth":0.074192,"organic":null,"newShare":0.0,"fee":26047.4,"gap":0.0,"rivals":0,"top5":0.0,"rank":28},{"series":[[2010,2128],[2011,2643],[2012,2691],[2013,2914],[2014,2919],[2015,3113],[2016,2957],[2017,2799],[2018,2657],[2019,2634],[2020,2553],[2021,2791],[2022,3099],[2023,3429],[2024,3470]],"fc":[[2025,3678,3381,4214],[2026,3899,3407,5193],[2027,4134,3449,5859]],"name":"Jumeira First","students":3470,"schools":2,"growth":0.06007,"organic":null,"newShare":0.0,"fee":44528.05,"gap":0.53487,"rivals":1,"top5":0.0,"rank":29},{"series":[[2010,1472],[2011,1496],[2012,1570],[2013,1581],[2014,1609],[2015,1628],[2016,1649],[2017,1663],[2018,1750],[2019,1724],[2020,1621],[2021,1727],[2022,1812],[2023,1878],[2024,2039]],"fc":[[2025,2138,1966,2450],[2026,2243,1960,2987],[2027,2352,1963,3334]],"name":"Meadows","students":2039,"schools":2,"growth":0.048797,"organic":null,"newShare":0.066,"fee":58266.67,"gap":0.065718,"rivals":0,"top5":0.023,"rank":30},{"series":[[2010,2254],[2011,2322],[2012,2778],[2013,3571],[2014,3847],[2015,3884],[2016,4147],[2017,4267],[2018,4138],[2019,4171],[2020,4025],[2021,4127],[2022,4357],[2023,4900],[2024,5198]],"fc":[[2025,5480,5037,6278],[2026,5777,5048,7694],[2027,6090,5082,8632]],"name":"Nadd Al Shiba First","students":5198,"schools":3,"growth":0.054235,"organic":null,"newShare":0.019,"fee":59827.39,"gap":0.018661,"rivals":1,"top5":0.0,"rank":31},{"series":[[2010,6060],[2011,6230],[2012,6108],[2013,6163],[2014,6968],[2015,7090],[2016,7307],[2017,7513],[2018,7926],[2019,8368],[2020,8511],[2021,8928],[2022,10182],[2023,11151],[2024,11110]],"fc":[[2025,11787,10833,13503],[2026,12504,10926,16653],[2027,13266,11069,18801]],"name":"Al Qouz First","students":11110,"schools":7,"growth":0.060893,"organic":0.058324,"newShare":0.0,"fee":22481.33,"gap":0.326283,"rivals":1,"top5":0.0,"rank":32},{"series":[[2010,632],[2011,1091],[2012,1709],[2013,2178],[2014,2689],[2015,2818],[2016,2867],[2017,2912],[2018,2979],[2019,2874],[2020,2657],[2021,2844],[2022,3299],[2023,3567],[2024,3643]],"fc":[[2025,3847,3536,4407],[2026,4063,3550,5410],[2027,4290,3580,6080]],"name":"Al Wasl","students":3643,"schools":3,"growth":0.056013,"organic":0.048563,"newShare":0.0,"fee":34350.0,"gap":0.047488,"rivals":0,"top5":0.0,"rank":33},{"series":[[2010,952],[2011,1171],[2012,1378],[2013,1495],[2014,1597],[2015,1908],[2016,2033],[2017,2238],[2018,2457],[2019,2504],[2020,2472],[2021,2652],[2022,2670],[2023,2775],[2024,2813]],"fc":[[2025,2935,2698,3363],[2026,3063,2677,4079],[2027,3196,2667,4530]],"name":"Academic City","students":2813,"schools":2,"growth":0.043504,"organic":null,"newShare":0.0,"fee":68769.8,"gap":0.0,"rivals":1,"top5":0.016,"rank":34},{"series":[[2010,1230],[2011,1257],[2012,1406],[2013,1432],[2014,1493],[2015,1581],[2016,1599],[2017,1566],[2018,1617],[2019,1765],[2020,1656],[2021,1674],[2022,1756],[2023,1879],[2024,2034]],"fc":[[2025,2128,1956,2438],[2026,2226,1945,2964],[2027,2329,1943,3300]],"name":"Dubai Festival City","students":2034,"schools":1,"growth":0.04612,"organic":null,"newShare":0.0,"fee":63471.07,"gap":0.0,"rivals":1,"top5":0.0,"rank":34},{"series":[[2010,1907],[2011,2768],[2012,4078],[2013,5124],[2014,4771],[2015,5309],[2016,4755],[2017,4712],[2018,4440],[2019,4064],[2020,3781],[2021,4087],[2022,4234],[2023,5250],[2024,5074]],"fc":[[2025,5350,4918,6129],[2026,5641,4930,7513],[2027,5948,4963,8431]],"name":"Umm Suqeim Third","students":5074,"schools":4,"growth":0.054427,"organic":0.045392,"newShare":0.0,"fee":59310.22,"gap":0.134608,"rivals":2,"top5":0.0,"rank":36},{"series":[[2010,1291],[2011,1683],[2012,1928],[2013,1889],[2014,1975],[2015,1954],[2016,2427],[2017,2465],[2018,2390],[2019,2331],[2020,1659],[2021,1440],[2022,2017],[2023,2498],[2024,2581]],"fc":[[2025,2689,2472,3081],[2026,2802,2449,3732],[2027,2920,2437,4139]],"name":"Muhaisanah Second","students":2581,"schools":1,"growth":0.042024,"organic":null,"newShare":0.0,"fee":9276.71,"gap":1.0,"rivals":0,"top5":0.0,"rank":37},{"series":[[2010,4408],[2011,4576],[2012,4596],[2013,4770],[2014,4778],[2015,4545],[2016,4565],[2017,4545],[2018,4488],[2019,4379],[2020,4057],[2021,4372],[2022,4778],[2023,4756],[2024,4846]],"fc":[[2025,5049,4641,5785],[2026,5261,4597,7007],[2027,5482,4574,7770]],"name":"Al Twar First","students":4846,"schools":3,"growth":0.041968,"organic":0.020473,"newShare":0.0,"fee":30490.07,"gap":1.0,"rivals":0,"top5":0.0,"rank":38},{"series":[[2010,4789],[2011,4958],[2012,5009],[2013,5090],[2014,5145],[2015,5033],[2016,5007],[2017,4960],[2018,4814],[2019,4993],[2020,4752],[2021,4995],[2022,5281],[2023,4596],[2024,5720]],"fc":[[2025,5980,5497,6851],[2026,6252,5464,8327],[2027,6537,5455,9265]],"name":"Umm Hurair First","students":5720,"schools":3,"growth":0.045511,"organic":0.027559,"newShare":0.0,"fee":8653.93,"gap":1.0,"rivals":0,"top5":0.0,"rank":39},{"series":[[2010,2879],[2011,2938],[2012,2883],[2013,2991],[2014,3078],[2015,3137],[2016,3226],[2017,3365],[2018,3469],[2019,3429],[2020,3508],[2021,3717],[2022,3765],[2023,3949],[2024,3949]],"fc":[[2025,4131,3797,4732],[2026,4321,3776,5755],[2027,4520,3772,6406]],"name":"Emirates Hills","students":3949,"schools":2,"growth":0.046052,"organic":null,"newShare":0.0,"fee":62216.13,"gap":0.0,"rivals":2,"top5":0.0,"rank":40},{"series":[[2010,6196],[2011,7266],[2012,7416],[2013,7511],[2014,7782],[2015,7222],[2016,8280],[2017,8914],[2018,9218],[2019,9381],[2020,10023],[2021,10213],[2022,10590],[2023,11259],[2024,11333]],"fc":[[2025,11911,10948,13645],[2026,12518,10939,16672],[2027,13157,10978,18647]],"name":"Jabal Ali First","students":11333,"schools":5,"growth":0.050996,"organic":0.03752,"newShare":0.005,"fee":45150.0,"gap":0.004853,"rivals":1,"top5":0.0,"rank":41},{"series":[[2010,1001],[2011,986],[2012,1088],[2013,1212],[2014,1876],[2015,1983],[2016,2087],[2017,2083],[2018,2209],[2019,2275],[2020,2186],[2021,2398],[2022,2166],[2023,2206],[2024,2256]],"fc":[[2025,2326,2138,2664],[2026,2398,2095,3193],[2027,2472,2062,3503]],"name":"Al Rowaiyah First","students":2256,"schools":2,"growth":0.030893,"organic":null,"newShare":0.0,"fee":42621.67,"gap":0.093528,"rivals":0,"top5":0.0,"rank":42},{"series":[[2010,6413],[2011,6911],[2012,7143],[2013,6955],[2014,7298],[2015,7231],[2016,7221],[2017,7515],[2018,7643],[2019,7694],[2020,7398],[2021,7664],[2022,7981],[2023,7950],[2024,7919]],"fc":[[2025,8193,7531,9386],[2026,8477,7407,11289],[2027,8770,7318,12430]],"name":"Al Safouh First","students":7919,"schools":3,"growth":0.034622,"organic":0.005781,"newShare":0.0,"fee":72088.6,"gap":0.492486,"rivals":2,"top5":0.024,"rank":43},{"series":[[2010,6279],[2011,6455],[2012,6798],[2013,7665],[2014,7827],[2015,8184],[2016,8062],[2017,7911],[2018,7872],[2019,12632],[2020,11676],[2021,11561],[2022,12510],[2023,13561],[2024,14193]],"fc":[[2025,14811,13613,16967],[2026,15455,13505,20583],[2027,16128,13457,22858]],"name":"Oud Metha","students":14193,"schools":7,"growth":0.04352,"organic":0.019139,"newShare":0.021,"fee":30558.0,"gap":0.292539,"rivals":0,"top5":0.0,"rank":44},{"series":[[2010,1940],[2011,2168],[2012,2512],[2013,2773],[2014,3314],[2015,3481],[2016,3460],[2017,3264],[2018,3388],[2019,3463],[2020,3059],[2021,2703],[2022,3194],[2023,3605],[2024,3554]],"fc":[[2025,3676,3379,4211],[2026,3802,3322,5064],[2027,3933,3282,5574]],"name":"Deira","students":3554,"schools":3,"growth":0.034332,"organic":0.005201,"newShare":0.0,"fee":17039.36,"gap":1.0,"rivals":0,"top5":0.0,"rank":45},{"series":[[2010,14887],[2011,15731],[2012,17331],[2013,18526],[2014,18792],[2015,18887],[2016,19081],[2017,19359],[2018,19914],[2019,20306],[2020,19317],[2021,19235],[2022,19182],[2023,21165],[2024,21595]],"fc":[[2025,22414,20601,25677],[2026,23264,20328,30983],[2027,24146,20148,34222]],"name":"Al Warqa First","students":21595,"schools":7,"growth":0.037924,"organic":0.008835,"newShare":0.017,"fee":19007.64,"gap":0.516277,"rivals":0,"top5":0.0,"rank":46},{"series":[[2010,28889],[2011,29553],[2012,29811],[2013,30942],[2014,30470],[2015,29671],[2016,29600],[2017,29410],[2018,29106],[2019,28414],[2020,24534],[2021,23132],[2022,26170],[2023,27725],[2024,28395]],"fc":[[2025,29294,26925,33559],[2026,30222,26408,40249],[2027,31179,26016,44189]],"name":"Al Garhoud","students":28395,"schools":9,"growth":0.031664,"organic":-0.01004,"newShare":0.049,"fee":7664.57,"gap":1.0,"rivals":0,"top5":0.0,"rank":47}],"schools":[{"id":"001","c":"Umm Suqeim First","cur":"UK","r":"Very good","e":1498,"la":25.169,"lo":55.2375},{"id":"002","c":"Jumeira Second","cur":"UK","r":" ","e":531,"la":25.1893,"lo":55.2496},{"id":"003","c":"Al Qusais First","cur":"UK","r":" ","e":44,"la":25.2798,"lo":55.3665},{"id":"004","c":"Umm Hurair First","cur":"UK","r":"Acceptable","e":2005,"la":25.2414,"lo":55.3182},{"id":"005","c":"Deira","cur":"UK (12 Y - Grades)","r":"Acceptable","e":633,"la":25.2831,"lo":55.3488},{"id":"006","c":"Al Warqa Fourth","cur":"UK","r":"Good","e":3519,"la":25.2011,"lo":55.4393},{"id":"007","c":"Arabian Ranches","cur":"UK - International Baccalaureate","r":"Outstanding","e":1814,"la":25.0567,"lo":55.2727},{"id":"008","c":"Muhaisnah First","cur":"American","r":"Acceptable","e":1875,"la":25.2444,"lo":55.416},{"id":"009","c":"Al Khail","cur":"UK","r":"Very good","e":2472,"la":25.1243,"lo":55.2549},{"id":"010","c":"Muhaisnah First","cur":"Indian","r":"Acceptable","e":1124,"la":25.2407,"lo":55.4074},{"id":"011","c":"Deira","cur":"Indian","r":"Good","e":749,"la":25.29,"lo":55.3411},{"id":"012","c":"Jabal Ali First","cur":"UK","r":"Very good","e":2027,"la":25.2091,"lo":55.2824},{"id":"013","c":"Al Barsha South","cur":"UK","r":"Very good","e":1489,"la":25.0796,"lo":55.2427},{"id":"014","c":"Al Furjan","cur":"UK","r":" ","e":1495,"la":25.0294,"lo":55.151},{"id":"015","c":"Al Qouz First","cur":"American","r":"Good","e":1725,"la":25.1687,"lo":55.2641},{"id":"016","c":"Al Twar Second","cur":"UK","r":"Good","e":625,"la":25.2591,"lo":55.3852},{"id":"017","c":"Jumeirah Village Circle (South)","cur":"Indian","r":"Very good","e":3131,"la":25.0662,"lo":55.2027},{"id":"018","c":"Dubai Silicon Oasis","cur":"Indian","r":"Good","e":3417,"la":25.1159,"lo":55.376},{"id":"019","c":"Al Nahda Second","cur":"UK","r":"Good","e":2057,"la":25.2935,"lo":55.375},{"id":"020","c":"Al Mizhar First","cur":"Ministry of Education - American","r":"Acceptable","e":2012,"la":25.2388,"lo":55.4274},{"id":"021","c":"Al Warqa First","cur":"American","r":"Good","e":2009,"la":25.1856,"lo":55.4032},{"id":"022","c":"Nadd Al Shiba First","cur":"Indian/IB","r":"Outstanding","e":3941,"la":25.1536,"lo":55.3762},{"id":"023","c":"Umm Hurair First","cur":"Pakistani","r":"Acceptable","e":1748,"la":25.2419,"lo":55.317},{"id":"024","c":"Al Barsha First","cur":"American","r":"Good","e":2438,"la":25.1069,"lo":55.1924},{"id":"025","c":"Hor Al Anz","cur":"Indian","r":"Good","e":1078,"la":25.2782,"lo":55.3446},{"id":"026","c":"Al Barsha South First","cur":"UK/IB","r":"Outstanding","e":2560,"la":25.0611,"lo":55.2481},{"id":"027","c":"Academic City","cur":"German","r":"Very good","e":950,"la":25.1079,"lo":55.4014},{"id":"028","c":"Al Hudaiba","cur":"Ministry of Education/BTEC","r":"Good","e":106,"la":25.2437,"lo":55.2808},{"id":"029","c":"Ras Al Khor","cur":"US/IB","r":"Very good","e":1356,"la":25.2214,"lo":55.3655},{"id":"030","c":"Al Qouz First","cur":"Indian","r":"Very good","e":3687,"la":25.1718,"lo":55.2606},{"id":"031","c":"Dubai Investment Park First","cur":"Indian","r":"Good","e":1536,"la":24.9998,"lo":55.1739},{"id":"032","c":"Nadd Al Shiba Third","cur":"American","r":"Good","e":1050,"la":25.1491,"lo":55.3777},{"id":"033","c":"Oud Metha","cur":"Indian","r":"Very good","e":5500,"la":25.2405,"lo":55.3151},{"id":"034","c":"Al Khwaneej First","cur":"International Baccalaureate","r":"Acceptable","e":582,"la":25.2276,"lo":55.5329},{"id":"035","c":"Al Barsha South First","cur":"American","r":"Acceptable","e":1492,"la":25.0822,"lo":55.2176},{"id":"036","c":"Muhaisnah First","cur":"American","r":"Good","e":1251,"la":25.2442,"lo":55.4183},{"id":"037","c":"Al Satwa","cur":"UK","r":"Good","e":586,"la":25.2095,"lo":55.2667},{"id":"038","c":"Al Karama","cur":"Ministry of Education","r":"Acceptable","e":1047,"la":25.2482,"lo":55.3064},{"id":"039","c":"Al Mizhar First","cur":"UK","r":"Good","e":4739,"la":25.2434,"lo":55.4512},{"id":"040","c":"Al Wasl","cur":"UK","r":"Outstanding","e":1379,"la":25.1899,"lo":55.25},{"id":"041","c":"Al Qouz First","cur":"Iranian - International Baccalaureate","r":"Good","e":796,"la":25.1741,"lo":55.257},{"id":"042","c":"Umm Suqeim Second","cur":"UK","r":" ","e":15,"la":25.1523,"lo":55.2064},{"id":"043","c":"Meydan City","cur":"French","r":"Very good","e":558,"la":25.1525,"lo":55.2982},{"id":"044","c":"Oud Metha","cur":"UK","r":"Outstanding","e":1011,"la":25.2382,"lo":55.3177},{"id":"045","c":"Al Garhoud","cur":"Ministry of Education","r":"Acceptable","e":1379,"la":25.2385,"lo":55.3463},{"id":"046","c":"Oud Metha","cur":"UK","r":" ","e":305,"la":25.235,"lo":55.316},{"id":"047","c":"Al Barsha Second","cur":"UK","r":"Very good","e":1194,"la":25.0792,"lo":55.2328},{"id":"048","c":"Al Khwaneej First","cur":"International Baccalaureate","r":"Good","e":1270,"la":25.2493,"lo":55.4812},{"id":"049","c":"Al Awir First","cur":"UK","r":" ","e":62,"la":25.1742,"lo":55.5374},{"id":"050","c":"Dubai Investment Park First","cur":"American","r":"Good","e":1665,"la":25.0,"lo":55.1718},{"id":"051","c":"Nadd Al Shiba First","cur":"UK","r":"Very good","e":1160,"la":25.1522,"lo":55.38},{"id":"052","c":"Meydan City","cur":"UK/IB","r":"Very good","e":1998,"la":25.1773,"lo":55.3052},{"id":"053","c":"Al Nahda Second","cur":"UK","r":"Good","e":1267,"la":25.2887,"lo":55.3695},{"id":"054","c":"Muhaisnah Fourth","cur":"UK","r":" ","e":293,"la":25.2757,"lo":55.4106},{"id":"055","c":"Al Barsha Second","cur":"UK","r":"Good","e":387,"la":25.1082,"lo":55.2118},{"id":"056","c":"Al Qusais First","cur":"Indian","r":"Acceptable","e":1601,"la":25.2816,"lo":55.3674},{"id":"057","c":"Mirdif","cur":"UK","r":"Very good","e":801,"la":25.2373,"lo":55.4386},{"id":"058","c":"Umm Suqeim Third","cur":"International Baccalaureate","r":"Very good","e":1926,"la":25.1402,"lo":55.1965},{"id":"059","c":"Muhaisanah Fourth","cur":"Indian","r":"Good","e":1721,"la":25.2575,"lo":55.3864},{"id":"060","c":"Al Safa First","cur":"American","r":"Good","e":2535,"la":25.1807,"lo":55.241},{"id":"061","c":"Deira","cur":"Indian","r":"Acceptable","e":2172,"la":25.2888,"lo":55.3405},{"id":"062","c":"Al Barsha South","cur":"Indian","r":" ","e":207,"la":25.061,"lo":55.2397},{"id":"063","c":"Jumeira Third","cur":"UK","r":"Outstanding","e":1443,"la":25.1759,"lo":55.2387},{"id":"064","c":"Jumeira First","cur":"Ministry of Education","r":"Good","e":1856,"la":25.2131,"lo":55.2553},{"id":"065","c":"Al Barsha First","cur":"International Baccalaureate","r":"Very good","e":2066,"la":25.0822,"lo":55.2196},{"id":"066","c":"Mankhool","cur":"Indian","r":"Very good","e":1382,"la":25.2459,"lo":55.2884},{"id":"067","c":"Muhaisanah Fourth","cur":"UK","r":"Good","e":2316,"la":25.2812,"lo":55.4022},{"id":"068","c":"Oud Metha","cur":"UK","r":"Good","e":1101,"la":25.2359,"lo":55.3162},{"id":"069","c":"Al Khwaneej First","cur":"Ministry of Education","r":"Good","e":126,"la":25.2311,"lo":55.5225},{"id":"070","c":"Dubai Silicon Oasis","cur":"American","r":"Acceptable","e":282,"la":25.1236,"lo":55.4025},{"id":"071","c":"Al Qusais First","cur":"UK","r":"Good","e":5271,"la":25.2831,"lo":55.3706},{"id":"072","c":"Al Warqa First","cur":"Indian","r":"Good","e":1553,"la":25.1869,"lo":55.4027},{"id":"073","c":"Emirates Road","cur":"UK","r":" ","e":1505,"la":25.0341,"lo":55.282},{"id":"074","c":"Al Safouh First","cur":"SABIS (UK/US)","r":"Acceptable","e":3900,"la":25.1072,"lo":55.1716},{"id":"075","c":"Dubai Sports City","cur":"UK","r":"Very good","e":1662,"la":25.0336,"lo":55.2315},{"id":"076","c":"Dubai South Hq","cur":"UK","r":" ","e":554,"la":24.9458,"lo":55.2083},{"id":"077","c":"Al Barsha Second","cur":"UK - UK/IB","r":"Outstanding","e":2944,"la":25.0615,"lo":55.2273},{"id":"078","c":"Umm Suqeim First","cur":"UK/IB","r":"Very good","e":2326,"la":25.1357,"lo":55.2101},{"id":"079","c":"Al Karama","cur":"Iranian","r":"Acceptable","e":328,"la":25.2528,"lo":55.3072},{"id":"080","c":"Al Wasl","cur":"Japanese","r":"Good","e":173,"la":25.1927,"lo":55.2541},{"id":"081","c":"Al Safouh First","cur":"UK","r":"Outstanding","e":1112,"la":25.1102,"lo":55.169},{"id":"082","c":"Meydan City","cur":"French","r":"Very good","e":1295,"la":25.1279,"lo":55.3521},{"id":"083","c":"Oud Metha","cur":"French","r":"Outstanding","e":399,"la":25.2337,"lo":55.316},{"id":"084","c":"Al Barsha Second","cur":"International Baccalaureate","r":"Good","e":1091,"la":25.0789,"lo":55.2343},{"id":"085","c":"Al Barsha Second","cur":"American","r":"Good","e":2058,"la":25.1003,"lo":55.1822},{"id":"086","c":"Al Qusais First","cur":"Iranian","r":"Acceptable","e":479,"la":25.2806,"lo":55.37},{"id":"087","c":"Al Mizhar First","cur":"American","r":"Good","e":569,"la":25.2384,"lo":55.4287},{"id":"088","c":"Al Qusais First","cur":"American","r":"Acceptable","e":1422,"la":25.2862,"lo":55.3679},{"id":"089","c":"Al Mizhar First","cur":"American","r":"Acceptable","e":909,"la":25.2361,"lo":55.4321},{"id":"090","c":"Muhaisanah Fourth","cur":"Russian","r":"Good","e":449,"la":25.2826,"lo":55.4047},{"id":"091","c":"Al Qusais First","cur":"American","r":"Good","e":2809,"la":25.2835,"lo":55.3688},{"id":"092","c":"Al Rowaiyah First","cur":"French","r":"Very good","e":2045,"la":25.105,"lo":55.3959},{"id":"093","c":"Jabal Ali First","cur":"UK","r":"Acceptable","e":55,"la":25.0299,"lo":55.1136},{"id":"094","c":"Jumeirah Park","cur":"UK","r":"Outstanding","e":2142,"la":25.0436,"lo":55.1582},{"id":"095","c":"Al Mizhar First","cur":"American","r":"Good","e":1277,"la":25.2358,"lo":55.4393},{"id":"096","c":"Umm Suqeim Third","cur":"American - International Baccalaureate","r":"Good","e":683,"la":25.1506,"lo":55.2078},{"id":"097","c":"Al Safa First","cur":"UK","r":"Outstanding","e":1463,"la":25.1764,"lo":55.2358},{"id":"098","c":"Al Karama","cur":"UK","r":"Acceptable","e":1123,"la":25.2445,"lo":55.3011},{"id":"099","c":"Al Garhoud","cur":"Indian","r":"Good","e":4209,"la":25.2484,"lo":55.3406},{"id":"100","c":"Al Karama","cur":"Iranian","r":"Acceptable","e":158,"la":25.253,"lo":55.3068},{"id":"101","c":"Al Qusais First","cur":"UK","r":"Acceptable","e":2213,"la":25.2659,"lo":55.3858},{"id":"102","c":"Jabal Ali First","cur":"UK","r":"Very good","e":1173,"la":25.046,"lo":55.1826},{"id":"103","c":"Umm Al Sheif","cur":"UK","r":"Very good","e":1545,"la":25.1328,"lo":55.2049},{"id":"104","c":"Al Qouz Fourth","cur":"UK","r":"Acceptable","e":556,"la":25.1492,"lo":55.2476},{"id":"105","c":"Nadd Al Shiba First","cur":"UK","r":" ","e":97,"la":25.1512,"lo":55.3134},{"id":"106","c":"Al Twar Third","cur":"UK","r":" ","e":255,"la":25.2453,"lo":55.3944},{"id":"107","c":"Muhaisnah Fourth","cur":"American","r":"Good","e":1000,"la":25.2789,"lo":55.4022},{"id":"108","c":"Al Twar First","cur":"UK","r":"Good","e":2891,"la":25.2646,"lo":55.3751},{"id":"109","c":"Al Qusais First","cur":"Indian","r":"Acceptable","e":2665,"la":25.2822,"lo":55.3704},{"id":"110","c":"Jabal Ali First","cur":"Indian","r":"Very good","e":3808,"la":25.0392,"lo":55.1217},{"id":"111","c":"Mirdif","cur":"American","r":"Acceptable","e":1300,"la":25.2218,"lo":55.4258},{"id":"112","c":"Al Garhoud","cur":"Indian","r":"Good","e":7449,"la":25.237,"lo":55.347},{"id":"113","c":"Al Warqa First","cur":"American","r":"Acceptable","e":1506,"la":25.1864,"lo":55.4035},{"id":"114","c":"Al Qusais First","cur":"Iranian","r":"Good","e":259,"la":25.2764,"lo":55.369},{"id":"115","c":"Al Rowaiyah First","cur":"Ministry of Education","r":"Good","e":211,"la":25.1031,"lo":55.4102},{"id":"116","c":"Al Raffa","cur":"American","r":"Good","e":1370,"la":25.2506,"lo":55.2843},{"id":"117","c":"Al Nahda Second","cur":"UK","r":"Good","e":1211,"la":25.2934,"lo":55.3857},{"id":"118","c":"Al Warqa First","cur":"Indian","r":"Good","e":4663,"la":25.1909,"lo":55.4006},{"id":"119","c":"Al Barsha Second","cur":"Australian","r":"Good","e":418,"la":25.0611,"lo":55.2313},{"id":"120","c":"Muhaisnah First","cur":"Indian","r":"Acceptable","e":4737,"la":25.2781,"lo":55.407},{"id":"121","c":"Al Twar First","cur":"American","r":"Good","e":1080,"la":25.2788,"lo":55.3685},{"id":"122","c":"Al Safa First","cur":"UK","r":"Very good","e":1669,"la":25.178,"lo":55.241},{"id":"123","c":"Dubai Investment Park First","cur":"SABIS (UK/US)","r":"Acceptable","e":2797,"la":24.9838,"lo":55.1555},{"id":"124","c":"Al Garhoud","cur":"UK","r":"Acceptable","e":1379,"la":25.2355,"lo":55.352},{"id":"125","c":"Dubai Land","cur":"UK","r":"Very good","e":1954,"la":25.0886,"lo":55.3765},{"id":"126","c":"Al Qusais First","cur":"UK","r":"Good","e":2748,"la":25.2802,"lo":55.3647},{"id":"127","c":"Dubai Sports City","cur":"UK","r":"Outstanding","e":1040,"la":25.0352,"lo":55.2225},{"id":"128","c":"Al Rashidiya","cur":"American","r":"Acceptable","e":317,"la":25.2221,"lo":55.3958},{"id":"129","c":"Al Mizhar First","cur":"American","r":"Good","e":774,"la":25.2374,"lo":55.4371},{"id":"130","c":"Al Furjan","cur":"UK","r":"Good","e":1391,"la":25.0236,"lo":55.1375},{"id":"131","c":"Dubai Knowledge Park","cur":"American","r":" ","e":909,"la":25.1018,"lo":55.1606},{"id":"132","c":"Al Warqa First","cur":"UK","r":"Good","e":1042,"la":25.18,"lo":55.399},{"id":"133","c":"Emirates Hills","cur":"UK","r":"Outstanding","e":1205,"la":25.0552,"lo":55.1702},{"id":"134","c":"Al Warqa Fourth","cur":"American","r":"Acceptable","e":720,"la":25.2003,"lo":55.4394},{"id":"135","c":"Oud Metha","cur":"Ministry of Education","r":"Good","e":2746,"la":25.237,"lo":55.318},{"id":"136","c":"Al Barsha Second","cur":"UK - UK/IB","r":"Very good","e":645,"la":25.0788,"lo":55.2251},{"id":"137","c":"Dubai Investment Park First","cur":"International Baccalaureate","r":"Very good","e":1774,"la":24.983,"lo":55.1838},{"id":"138","c":"Al Qusais First","cur":"Indian","r":"Very good","e":2777,"la":25.2866,"lo":55.3671},{"id":"139","c":"Al Rashidiya","cur":"UK","r":"Acceptable","e":1055,"la":25.2297,"lo":55.3832},{"id":"140","c":"Al Warqa First","cur":"UK","r":"Acceptable","e":376,"la":25.1902,"lo":55.3978},{"id":"141","c":"Dubai Land","cur":"UK","r":"Good","e":4182,"la":25.0805,"lo":55.3315},{"id":"142","c":"Umm Suqeim Third","cur":"UK","r":"Very good","e":1308,"la":25.1365,"lo":55.1945},{"id":"143","c":"Al Garhoud","cur":"American","r":"Good","e":2345,"la":25.2347,"lo":55.3583},{"id":"144","c":"Al Garhoud","cur":"Indian","r":"Good","e":6746,"la":25.248,"lo":55.3394},{"id":"145","c":"Dubai Investment Park First","cur":"UK","r":" ","e":424,"la":24.9979,"lo":55.155},{"id":"146","c":"Al Mamzar","cur":"American","r":"Good","e":1434,"la":25.2999,"lo":55.3444},{"id":"147","c":"Al Warqa Fourth","cur":"American","r":"Good","e":3064,"la":25.1902,"lo":55.4293},{"id":"148","c":"Al Nahda Second","cur":"Indian","r":"Acceptable","e":3978,"la":25.2925,"lo":55.3754},{"id":"149","c":"Jumeirah Village Triangle","cur":"UK","r":"Very good","e":2085,"la":25.0475,"lo":55.1937},{"id":"150","c":"Muhaisnah First","cur":"Ministry of Education","r":"Acceptable","e":734,"la":25.2522,"lo":55.417},{"id":"151","c":"Nadd Al Shiba Fourth","cur":"American","r":" ","e":541,"la":25.1383,"lo":55.3686},{"id":"152","c":"Al Qusais First","cur":"Indian","r":"Good","e":1483,"la":25.2798,"lo":55.3665},{"id":"153","c":"Meydan City","cur":"International Baccalaureate","r":"Very good","e":1782,"la":25.1786,"lo":55.3067},{"id":"154","c":"Al Nahda Second","cur":"UK","r":"Good","e":1964,"la":25.2901,"lo":55.3748},{"id":"155","c":"Al Qusais First","cur":"Pakistani","r":"Acceptable","e":1404,"la":25.2851,"lo":55.3699},{"id":"156","c":"Al Wasl","cur":"Indian","r":"Very good","e":2091,"la":25.1918,"lo":55.2529},{"id":"157","c":"Mirdif","cur":"International Baccalaureate","r":"Very good","e":1385,"la":25.218,"lo":55.4236},{"id":"158","c":"Umm Hurair First","cur":"UK","r":"Good","e":1967,"la":25.2404,"lo":55.3176},{"id":"159","c":"Al Garhoud","cur":"Indian","r":"Good","e":2554,"la":25.2371,"lo":55.3498},{"id":"160","c":"Al Mizhar First","cur":"UK","r":"Acceptable","e":3615,"la":25.2363,"lo":55.4299},{"id":"161","c":"Al Rashidiya","cur":"Ministry of Education","r":"Acceptable","e":371,"la":25.2305,"lo":55.3893},{"id":"162","c":"Al Qouz First","cur":"American","r":"Good","e":267,"la":25.1661,"lo":55.2571},{"id":"163","c":"Motor City","cur":"UK","r":"Good","e":4066,"la":25.0422,"lo":55.2445},{"id":"164","c":"Al Qouz Fourth","cur":"Indian - UK","r":"Good","e":1527,"la":25.15,"lo":55.2534},{"id":"165","c":"Al Barsha First","cur":"International Baccalaureate","r":"Very good","e":1836,"la":25.1142,"lo":55.2074},{"id":"166","c":"Dubai Festival City","cur":"UK - UK/IB","r":"Outstanding","e":2034,"la":25.2127,"lo":55.3737},{"id":"167","c":"Nadd Al Shiba Third","cur":"UK/IB","r":"Outstanding","e":2621,"la":25.1453,"lo":55.3788},{"id":"168","c":"Al Qouz First","cur":"Indian","r":"Good","e":837,"la":25.1735,"lo":55.2585},{"id":"169","c":"Oud Metha","cur":"French","r":"Outstanding","e":3131,"la":25.2414,"lo":55.3127},{"id":"170","c":"Arabian Ranches","cur":"UK","r":"Very good","e":1089,"la":25.0296,"lo":55.2709},{"id":"171","c":"Umm Suqeim Third","cur":"UK","r":"Outstanding","e":1157,"la":25.136,"lo":55.1962},{"id":"172","c":"Al Qouz First","cur":"Indian","r":"Very good","e":2304,"la":25.1527,"lo":55.2494},{"id":"173","c":"Al Garhoud","cur":"American","r":"Acceptable","e":953,"la":25.2484,"lo":55.3419},{"id":"174","c":"Academic City","cur":"UK","r":"Outstanding","e":1863,"la":25.1054,"lo":55.3991},{"id":"175","c":"Nadd Al Hamar","cur":"UK","r":"Good","e":1017,"la":25.1936,"lo":55.3887},{"id":"176","c":"Jabal Ali First","cur":"UK","r":"Very good","e":4270,"la":25.0401,"lo":55.1209},{"id":"177","c":"Dubai Healthcare City","cur":"International Baccalaureate","r":"Very good","e":2610,"la":25.2085,"lo":55.3316},{"id":"178","c":"Al Barsha South First","cur":"American","r":"Outstanding","e":3320,"la":25.1046,"lo":55.1811},{"id":"179","c":"Jumeira First","cur":"International Baccalaureate","r":"Very good","e":1614,"la":25.2186,"lo":55.2597},{"id":"180","c":"Al Nahda Second","cur":"UK","r":"Good","e":1463,"la":25.291,"lo":55.3786},{"id":"181","c":"Al Barsha Second","cur":"American","r":"Good","e":3340,"la":25.1045,"lo":55.2017},{"id":"182","c":"Al Twar First","cur":"UK","r":"Acceptable","e":875,"la":25.2425,"lo":55.3984},{"id":"183","c":"Emirates Hills","cur":"International Baccalaureate","r":"Outstanding","e":2744,"la":25.0779,"lo":55.179},{"id":"184","c":"Nadd Al Shiba Second","cur":"UK","r":"Very good","e":1399,"la":25.0719,"lo":55.2125},{"id":"185","c":"Dubai Land","cur":"UK","r":"Good","e":1315,"la":25.005,"lo":55.2443},{"id":"186","c":"Al Qusais First","cur":"UK","r":"Good","e":5363,"la":25.2792,"lo":55.375},{"id":"187","c":"Mirdif","cur":"Chinese","r":"Good","e":523,"la":25.2272,"lo":55.4311},{"id":"188","c":"Al Safouh First","cur":"UK/IB","r":"Outstanding","e":2907,"la":25.112,"lo":55.1834},{"id":"189","c":"Al Qusais First","cur":"Iranian - International Baccalaureate","r":"Good","e":272,"la":25.2764,"lo":55.3687},{"id":"190","c":"Muhaisanah Second","cur":"Philippine","r":"Acceptable","e":2581,"la":25.2616,"lo":55.4183},{"id":"191","c":"Al Khail","cur":"Indian - UK","r":"Very good","e":2654,"la":25.1221,"lo":55.2539},{"id":"192","c":"Al Barsha First","cur":"American","r":"Good","e":1480,"la":25.0983,"lo":55.1897},{"id":"193","c":"Abu Hail","cur":"Ministry of Education","r":"Acceptable","e":715,"la":25.2739,"lo":55.3418},{"id":"194","c":"Al Barsha First","cur":"Ministry of Education","r":"Acceptable","e":1050,"la":25.1085,"lo":55.1892},{"id":"195","c":"Muhaisanah Fourth","cur":"UK","r":"Good","e":1265,"la":25.2804,"lo":55.4082},{"id":"196","c":"Mirdif","cur":"UK","r":"Good","e":1250,"la":25.223,"lo":55.4172},{"id":"197","c":"Meadows","cur":"International Baccalaureate (13Y)","r":"Very good","e":1905,"la":25.0648,"lo":55.1562},{"id":"198","c":"Dubai Land","cur":"UK","r":"Good","e":1281,"la":25.0865,"lo":55.3863},{"id":"199","c":"Nadd Al Shiba Third","cur":"UK","r":"Good","e":1655,"la":25.08,"lo":55.2246},{"id":"200","c":"Al Qusais First","cur":"UK","r":"Good","e":910,"la":25.2845,"lo":55.372},{"id":"201","c":"Abu Hail","cur":"Ministry of Education","r":"Acceptable","e":1016,"la":25.2834,"lo":55.3435},{"id":"202","c":"Al Qouz Second","cur":"International Baccalaureate","r":"Good","e":1518,"la":25.1446,"lo":55.2482},{"id":"203","c":"Al Warqa First","cur":"Indian","r":"Very good","e":10446,"la":25.1934,"lo":55.4255},{"id":"204","c":"Al Qusais First","cur":"UK","r":"Acceptable","e":740,"la":25.2964,"lo":55.3793},{"id":"205","c":"Al Barsha Second","cur":"UK","r":"Acceptable","e":933,"la":25.0795,"lo":55.2304},{"id":"206","c":"Hor Al Anz","cur":"Indian","r":"Acceptable","e":962,"la":25.2824,"lo":55.3364},{"id":"207","c":"Al Khail","cur":"International Baccalaureate","r":"Good","e":2246,"la":25.1225,"lo":55.2554},{"id":"208","c":"Dubai Sports City","cur":"American","r":"Acceptable","e":449,"la":25.0403,"lo":55.2246},{"id":"209","c":"Al Barari","cur":"American","r":"Good","e":773,"la":25.0908,"lo":55.3064},{"id":"210","c":"Al Barsha Second","cur":"UK","r":"Very good","e":6231,"la":25.0799,"lo":55.2279},{"id":"211","c":"Al Qouz First","cur":"French","r":"Very good","e":1494,"la":25.175,"lo":55.2517},{"id":"212","c":"Al Karama","cur":"Ministry of Education","r":"Good","e":199,"la":25.2514,"lo":55.3052},{"id":"213","c":"Dubai Investment Park First","cur":"UK","r":"Good","e":650,"la":24.997,"lo":55.1559},{"id":"214","c":"Al Quoz 3","cur":"Indian","r":" ","e":914,"la":25.1498,"lo":55.2477},{"id":"215","c":"Muhaisnah First","cur":"Philippine","r":"Acceptable","e":1902,"la":25.2774,"lo":55.4087},{"id":"216","c":"Dubai Land","cur":"International Baccalaureate","r":"Good","e":1042,"la":25.0268,"lo":55.2771},{"id":"217","c":"Al Barsha Second","cur":"UK","r":"Outstanding","e":3053,"la":25.1005,"lo":55.2537},{"id":"218","c":"The Greens","cur":"UK","r":"Very good","e":1591,"la":25.0881,"lo":55.1738},{"id":"219","c":"Al Garhoud","cur":"Ministry of Education","r":"Acceptable","e":1381,"la":25.2385,"lo":55.3458},{"id":"220","c":"Al Warqa Third","cur":"American","r":"Acceptable","e":1152,"la":25.1906,"lo":55.4107},{"id":"221","c":"Al Safa First","cur":"UK","r":"Outstanding","e":755,"la":25.1797,"lo":55.2431},{"id":"222","c":"Dubai Silicon Oasis","cur":"UK/IB","r":"Very good","e":4265,"la":25.1182,"lo":55.3883},{"id":"223","c":"Al Twar Second","cur":"UK","r":"Good","e":1993,"la":25.2595,"lo":55.3816},{"id":"224","c":"Dubai Sports City","cur":"International Baccalaureate","r":"Good","e":658,"la":25.0348,"lo":55.2282}],"bt":[{"m":"cagr5","h":1,"mase":1.4,"skill":0.133},{"m":"cagr5","h":2,"mase":2.66,"skill":0.116},{"m":"cagr5","h":3,"mase":3.8,"skill":0.096},{"m":"holt","h":1,"mase":1.62,"skill":-0.003},{"m":"holt","h":2,"mase":2.85,"skill":0.052},{"m":"holt","h":3,"mase":3.89,"skill":0.075},{"m":"naive","h":1,"mase":1.61,"skill":0.0},{"m":"naive","h":2,"mase":3.01,"skill":0.0},{"m":"naive","h":3,"mase":4.21,"skill":0.0},{"m":"shrunk","h":1,"mase":1.4,"skill":0.13},{"m":"shrunk","h":2,"mase":2.65,"skill":0.12},{"m":"shrunk","h":3,"mase":3.71,"skill":0.118}],"rep":{"coverage":0.759,"cases":282,"rows":3120,"champion":"shrunk","skill3":0.1179314182074831}};
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const k = n => (Math.round(n / 1000) * 1000).toLocaleString("en-US");
+const yy = y => `${y}/${String(y + 1).slice(2)}`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const hist = D.city.series, fc = D.city.fc;
+const lastH = hist[hist.length - 1], endF = fc[fc.length - 1];
+const firstY = hist[0][0], lastY = endF[0];
+
+/*SCORE*/
+const WKEYS = ["demand", "organic", "price", "gap", "room"];
+function avgRank(v) {
+  const idx = v.map((x, i) => [x, i]).filter(p => p[0] !== null).sort((a, b) => a[0] - b[0]);
+  const n = idx.length, out = v.map(() => null);
+  for (let i = 0; i < n;) { let j = i; while (j + 1 < n && idx[j + 1][0] === idx[i][0]) j++; const r = (i + j) / 2 + 1; for (let q = i; q <= j; q++) out[idx[q][1]] = r / n; i = j + 1; }
+  return out;
+}
+const pct = (v, hib) => avgRank(v).map(x => x === null ? 0.5 : (hib ? x : 1 - x + 1 / v.length));
+function scoreAll(C, w) {
+  const comp = {demand: pct(C.map(c => c.growth), true), organic: pct(C.map(c => c.organic), true), price: pct(C.map(c => c.fee), true),
+                gap: pct(C.map(c => c.gap), true), room: pct(C.map(c => c.rivals), false)};
+  const sw = WKEYS.reduce((s, q) => s + w[q], 0);
+  const rows = C.map((c, i) => ({c, score: Math.round(WKEYS.reduce((s, q) => s + comp[q][i] * w[q], 0) / sw * 1000) / 1000}));
+  rows.forEach(r => r.rank = 1 + rows.filter(o => o.score > r.score).length);
+  return rows.sort((a, b) => a.rank - b.rank);
+}
+/*ENDSCORE*/
+
+/*VIEW*/
+const gmapsURL = (lat, lon) => `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)},${lon.toFixed(5)}&hl=en`;
+const EN = ["coalesce", ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];  // English first, never Arabic unless nothing else exists
+const englishLayers = layers => layers.filter(l => l.type === "symbol" && /name/.test(JSON.stringify((l.layout || {})["text-field"] || ""))).map(l => l.id);
+/*ENDVIEW*/
+
+/* chart builder, shared by the pinned chart and the community picker */
+function niceScale(maxv) {
+  const steps = [500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
+  const step = steps.find(s => maxv / s <= 4) || 200000;
+  return {step, ymax: Math.ceil(maxv * 1.05 / step) * step};
+}
+function chartSVG(o) {
+  const W = 1000, H = o.h || 520, P = {l: 60, r: 24, t: 16, b: 34};
+  const X = y => P.l + (y - firstY) / (lastY - firstY) * (W - P.l - P.r), Y = v => P.t + (1 - v / o.ymax) * (H - P.t - P.b);
+  const c = o.dark ? {grid: "#2c3d5c", tick: "#A9B7CC", line: "#8DB8EC", oc: "#F0C23A", band: "rgba(240,194,58,.26)"}
+                   : {grid: "#C9D3CF", tick: "#44546b", line: "#1D4E89", oc: "#B7860B", band: "rgba(232,184,32,.30)"};
+  const s = o.series, f = o.fc, last = s[s.length - 1];
+  const pts = a => a.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`);
+  let grid = "";
+  for (let v = 0; v <= o.ymax + 1; v += o.step) grid += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.grid}"/><text x="${P.l - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="13" fill="${c.tick}">${v >= 1000 ? v / 1000 + "k" : v}</text>`;
+  for (const y of [2010, 2015, 2020, 2025]) grid += `<text x="${X(y)}" y="${H - 8}" text-anchor="middle" font-size="13" fill="${c.tick}">${y}</text>`;
+  const band = pts([[last[0], last[1]], ...f.map(r => [r[0], r[3]])]).concat(pts([...f.map(r => [r[0], r[2]])].reverse()), pts([last])).join(" ");
+  const inner = `<polygon points="${band}" fill="${c.band}"/><path d="M${pts(s).join(" L")}" fill="none" stroke="${c.line}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<path d="M${pts([last, ...f]).join(" L")}" fill="none" stroke="${c.oc}" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>`;
+  const html = o.anim ? `<defs><clipPath id="cp"><rect id="cr" x="0" y="0" width="0" height="${H}"/></clipPath></defs>${grid}<g clip-path="url(#cp)">${inner}</g><circle id="dot" r="7" fill="#F1F4F2" stroke="#15233B" stroke-width="3"/><text id="dl" class="lbl"></text>` : grid + inner;
+  return {html, X, Y};
+}
+
+/* copy generated from the data, never typed */
+$("h-hero").textContent = `Dubai's private schools enrol ${fmt(lastH[1])} students.`;
+$("c0").textContent = `${hist.length} years of enrolment.`;
+$("c0s").textContent = `From ${fmt(hist[0][1])} students in ${yy(firstY)}.`;
+const g = D.growth.filter(r => r.year >= 2020).map(r => ({y: r.year, t: r.continuing + r.entrants + r.exits}));
+const rec = g.slice().sort((a, b) => b.t - a.t).slice(0, 2);
+const recY = rec.map(r => r.y).sort();
+$("c1").textContent = "A dip in 2020, then two record years.";
+$("c1s").textContent = `${yy(recY[0])} and ${yy(recY[1])} each added about ${k(Math.min(...rec.map(r => r.t)))} students.`;
+$("c2").textContent = `About ${k(endF[1])} by ${yy(lastY)}.`;
+$("c2s").textContent = "Our best estimate, from a method that beat the naive guess in past tests.";
+$("c3").textContent = `But it could be ${k(endF[2])} or ${k(endF[3])}.`;
+$("c3s").textContent = "The range comes from how wrong our past forecasts were.";
+$("p-cov").textContent = `of ${fmt(D.rep.cases)} later outcomes landed inside our 80% range. Slightly too narrow, so read it as a floor on the real uncertainty.`;
+$("p-skill").textContent = `Three years out, the chosen method's error was about ${Math.round(D.rep.skill3 * 100)}% lower than "same as last year", tested on ${fmt(D.rep.rows)} past forecasts.`;
+const since = D.growth.filter(r => r.year >= 2019);
+const A = since.reduce((s, r) => s + r.continuing, 0), B = since.reduce((s, r) => s + r.entrants, 0), Xx = since.reduce((s, r) => s + r.exits, 0);
+const tot = A + B + Xx, shA = A / tot, shB = B / tot;
+$("h-split").textContent = `About ${Math.round(shA * 10)} in 10 added students came from schools that were already open.`;
+$("l-a").textContent = `${Math.round(shA * 100)}%`; $("l-b").textContent = `${Math.round(shB * 100)}%`;
+
+/* pinned chart */
+const st = chartSVG({series: hist, fc, dark: true, ymax: 700000, step: 200000, anim: true});
+$("svg").innerHTML = st.html;
+const all = [...hist, ...fc.map(r => [r[0], r[1]])];
+const at = y => { const i = Math.min(all.length - 2, Math.max(0, Math.floor(y - firstY))); const a = all[i], b = all[i + 1]; return a[1] + (b[1] - a[1]) * clamp(y - a[0]); };
+const caps = [...document.querySelectorAll(".cap")], stage = $("stage");
+function draw(yr) {
+  $("cr").setAttribute("width", st.X(yr));
+  const v = at(yr), x = st.X(yr), y = st.Y(v), dl = $("dl"), left = yr < firstY + 3;
+  $("dot").setAttribute("cx", x); $("dot").setAttribute("cy", y);
+  dl.textContent = (yr > lastH[0] + 0.05 ? "about " : "") + `${yy(Math.min(Math.floor(yr + 1e-6), lastY))}  ${fmt(v)}`;
+  dl.setAttribute("x", x + (left ? 14 : -14)); dl.setAttribute("y", y - 14); dl.setAttribute("text-anchor", left ? "start" : "end");
+  const s = yr < 2019 ? 0 : yr < 2024.3 ? 1 : yr < 2026.4 ? 2 : 3;
+  caps.forEach((c, i) => c.classList.toggle("on", i === s));
+}
+function stageYear() {
+  if (reduce) return lastY;
+  const r = stage.getBoundingClientRect();
+  return firstY + clamp(-r.top / (r.height - innerHeight) / 0.92) * (lastY - firstY);
+}
+const prog = el => { const r = el.getBoundingClientRect(); return reduce ? 1 : clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.55)); };
+function frame() {
+  draw(stageYear());
+  $("n-cov").firstChild.nodeValue = Math.round(D.rep.coverage * 100 * prog($("n-cov")));
+  const p = prog($("split"));
+  $("split").children[0].style.width = shA * 100 * p + "%"; $("split").children[1].style.width = shB * 100 * p + "%";
+}
+let tick = false;
+const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(() => { tick = false; frame(); }); } };
+addEventListener("scroll", onScroll, {passive: true}); addEventListener("resize", onScroll);
+
+/* shortlist */
+const LAB = {demand: "Forecast demand", organic: "Organic growth", price: "Fee headroom", gap: "Quality gap", room: "Few premium rivals"};
+const DEF = {demand: 6, organic: 4, price: 4, gap: 3, room: 3};
+const W = {...DEF};
+$("ctl").innerHTML = WKEYS.map(q => `<div><label for="w-${q}">${LAB[q]}<output id="o-${q}">${DEF[q]}</output></label><input id="w-${q}" type="range" min="0" max="20" value="${DEF[q]}"></div>`).join("");
+const pc = v => v === null ? "-" : (v * 100).toFixed(1) + "%";
+let ranked = [];
+function renderShort() {
+  const sum = WKEYS.reduce((s, q) => s + W[q], 0);
+  if (!sum) { $("tbl").innerHTML = "<caption>Give at least one priority a weight above zero.</caption>"; return; }
+  ranked = scoreAll(D.comms, W);
+  $("tbl").innerHTML = `<thead><tr><th>#</th><th>Community</th><th>Students now</th><th>Forecast growth</th><th>Organic growth</th><th>Median fee (AED)</th><th>Quality gap</th><th>Score</th><th>Stays top five</th></tr></thead><tbody>` +
+    ranked.slice(0, 15).map(r => { const c = r.c; return `<tr><td>${r.rank}</td><td>${c.name}</td><td>${fmt(c.students)}</td><td>${pc(c.growth)}</td><td>${pc(c.organic)}</td><td>${c.fee === null ? "-" : fmt(c.fee)}</td>` +
+      `<td><span class="mini"><i style="width:${(c.gap || 0) * 100}%"></i></span>${c.gap === null ? "-" : c.gap.toFixed(2)}</td><td><span class="mini"><i style="width:${r.score * 100}%"></i></span>${r.score.toFixed(2)}</td><td>${Math.round(c.top5 * 100)}%</td></tr>`; }).join("") + "</tbody>";
+}
+WKEYS.forEach(q => $("w-" + q).addEventListener("input", e => { W[q] = +e.target.value; $("o-" + q).textContent = W[q]; renderShort(); }));
+$("csv").addEventListener("click", () => {
+  const head = ["rank", "community", "students_2024", "forecast_growth_pct_per_yr", "organic_growth_pct_per_yr", "median_fee_aed", "quality_gap", "score", "stays_top5_pct"];
+  const rows = ranked.map(r => [r.rank, r.c.name, r.c.students, (r.c.growth * 100).toFixed(2), r.c.organic === null ? "" : (r.c.organic * 100).toFixed(2), r.c.fee === null ? "" : r.c.fee, r.c.gap === null ? "" : r.c.gap.toFixed(3), r.score, Math.round(r.c.top5 * 100)]);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([[head, ...rows].map(r => r.join(",")).join("\n")], {type: "text/csv"})); a.download = "community_ranking.csv"; a.click();
+});
+renderShort();
+
+/* school map: MapLibre with OpenFreeMap streets, loaded only when the map is near the screen */
+const RAT = {"Outstanding": "#0C2D5C", "Very good": "#1D4E89", "Good": "#5A87BE", "Acceptable": "#B0C8E1", "Not rated": "#969696"};
+const S = D.schools, tip = $("tip");
+const LIB = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.";
+const boundsOf = a => [[Math.min(...a.map(s => s.lo)), Math.min(...a.map(s => s.la))], [Math.max(...a.map(s => s.lo)), Math.max(...a.map(s => s.la))]];
+const names = D.comms.map(c => c.name).sort();
+let map, ready = false;
+function focusCommunity() {
+  if (!ready) return;
+  const v = $("mapsel").value, mine = v ? S.filter(s => s.c === v) : S;
+  const op = v ? ["case", ["==", ["get", "c"], v], 0.92, 0.12] : 0.92;
+  map.setPaintProperty("schools", "circle-opacity", op); map.setPaintProperty("schools", "circle-stroke-opacity", op);
+  if (mine.length) map.fitBounds(boundsOf(mine), {padding: 50, maxZoom: 15, duration: reduce ? 0 : 700});
+}
+const mapFail = () => { $("mapnote").textContent = "The street map could not load. Check your connection and reload the page."; };
+function startMap() {
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LIB + "css"; css.integrity = "sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V"; css.crossOrigin = "anonymous";
+  const js = document.createElement("script"); js.src = LIB + "js"; js.integrity = "sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj"; js.crossOrigin = "anonymous";
+  js.onerror = mapFail; js.onload = buildMap;
+  document.head.append(css, js);
+}
+function buildMap() {
+  try {
+    map = new maplibregl.Map({container: "gmap", style: "https://tiles.openfreemap.org/styles/liberty", bounds: boundsOf(S), fitBoundsOptions: {padding: 30},
+      doubleClickZoom: false, dragRotate: false, pitchWithRotate: false, cooperativeGestures: matchMedia("(pointer: coarse)").matches});
+  } catch (e) { mapFail(); return; }
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({showCompass: false}));
+  map.on("load", () => {
+    englishLayers(map.getStyle().layers).forEach(id => map.setLayoutProperty(id, "text-field", EN));
+    map.addSource("schools", {type: "geojson", data: {type: "FeatureCollection", features: S.map(s => (
+      {type: "Feature", properties: s, geometry: {type: "Point", coordinates: [s.lo, s.la]}}))}});
+    const size = f => ["*", f, ["+", 2.4, ["*", 0.13, ["sqrt", ["get", "e"]]]]];
+    map.addLayer({id: "schools", type: "circle", source: "schools", layout: {"circle-sort-key": ["-", 0, ["get", "e"]]},
+      paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 10, size(0.8), 15, size(1.5)],
+        "circle-color": ["match", ["get", "r"], ...Object.entries(RAT).slice(0, 4).flat(), RAT["Not rated"]],
+        "circle-opacity": 0.92, "circle-stroke-color": "#15233B", "circle-stroke-width": 1}});
+    map.on("mousemove", "schools", e => {
+      const s = e.features[0].properties; map.getCanvas().style.cursor = "pointer";
+      tip.textContent = `School ${s.id}, ${s.c}\n${s.cur}, ${s.r}\n${fmt(s.e)} students`; tip.style.whiteSpace = "pre-line"; tip.style.display = "block";
+      tip.style.left = Math.min(e.originalEvent.clientX + 14, innerWidth - 250) + "px"; tip.style.top = (e.originalEvent.clientY + 14) + "px";
+    });
+    map.on("mouseleave", "schools", () => { map.getCanvas().style.cursor = ""; tip.style.display = "none"; });
+    map.on("click", e => {  // MapLibre does not fire click after a drag
+      const f = map.queryRenderedFeatures(e.point, {layers: ["schools"]})[0];
+      const [lon, lat] = f ? f.geometry.coordinates : [e.lngLat.lng, e.lngLat.lat];
+      tip.style.display = "none"; window.open(gmapsURL(lat, lon), "_blank", "noopener");
+    });
+    ready = true; focusCommunity();
+  });
+}
+$("mapkey").innerHTML = Object.entries(RAT).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("") + "<span>Dot size shows enrolment</span>";
+$("mapnote").textContent = `${S.length} schools with usable coordinates are shown on the map.`;
+$("mapsel").innerHTML = `<option value="">All communities</option>` + names.map(n => `<option>${n}</option>`).join("");
+$("mapsel").addEventListener("change", focusCommunity);
+new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); startMap(); } }, {rootMargin: "400px"}).observe($("map"));
+
+/* communities */
+const rankOf = Object.fromEntries(scoreAll(D.comms, DEF).map(r => [r.c.name, r.rank]));
+$("csel").innerHTML = names.map(n => `<option>${n}</option>`).join("");
+$("csel").value = D.comms[0].name;
+function renderComm() {
+  const c = D.comms.find(x => x.name === $("csel").value), sc = niceScale(Math.max(...c.fc.map(r => r[3]), ...c.series.map(r => r[1])));
+  $("csent").textContent = `${c.name} has ${fmt(c.students)} students in ${c.schools} school${c.schools === 1 ? "" : "s"}. Forecast growth is ${(c.growth * 100).toFixed(1)}% a year, and ${Math.round(c.newShare * 100)}% of today's students are in schools that were not in the 2019 data.`;
+  $("csvg").innerHTML = chartSVG({series: c.series, fc: c.fc, dark: false, h: 420, ymax: sc.ymax, step: sc.step}).html;
+  $("cnote").textContent = `Rank ${rankOf[c.name]} of ${D.comms.length} on the default priorities. ${c.fee === null ? "No fee data." : "Median fee " + fmt(c.fee) + " AED."} ${c.rivals} premium-priced school${c.rivals === 1 ? "" : "s"}. Dashed line is the forecast, shaded band the 80% range. Small communities are noisy, so wide ranges are the honest answer.`;
+}
+$("csel").addEventListener("change", renderComm); renderComm();
+
+/* method */
+const MN = {naive: "Same as last year", cagr5: "Last five years' growth continues", shrunk: "Half own growth, half city growth", holt: "Damped trend"};
+const hz = [1, 2, 3];
+$("m-lead").textContent = `Four fixed methods were tested on ${fmt(D.rep.rows)} past forecasts, one to three years ahead, each using only data available at the time. The 80% range caught ${Math.round(D.rep.coverage * 100)}% of ${fmt(D.rep.cases)} later outcomes it was not fitted on: slightly too narrow.`;
+$("mt").innerHTML = `<thead><tr><th>Method</th>${hz.map(h => `<th>${h} year${h > 1 ? "s" : ""} ahead</th>`).join("")}</tr></thead><tbody>` +
+  Object.keys(MN).map(m => `<tr class="${m === D.rep.champion ? "win" : ""}"><td>${MN[m]}${m === D.rep.champion ? " (chosen)" : ""}</td>${hz.map(h => `<td>${D.bt.find(r => r.m === m && r.h === h).mase.toFixed(2)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+$("limits").innerHTML = [
+  "<b>Served demand, not unmet demand.</b> The data has enrolment, not waiting lists or seat capacity.",
+  `<b>Most growth came from schools already open</b> (about ${Math.round(shA * 10)} in 10 added students since 2019), but recently opened schools keep filling for years, so some of that is new-school ramp-up.`,
+  "<b>The 2020 dip and the 2022 to 2024 rebound are in the training window,</b> so recent growth may flatter the trend.",
+  "<b>Fees</b> are the average of published grade fees for 2024/25; schools without a match count as unknown.",
+  "<b>Closed schools are missing.</b> The file lists schools open in 2024/25, so past totals may be slightly understated and past growth overstated.",
+  "<b>Term-split years</b> use the autumn count.",
+  "<b>The ranking is a heuristic.</b> Its stability column shows how much the answer moves with your priorities; it is not a validated prediction."
+].map(t => `<li>${t}</li>`).join("");
+
+frame();
+</script>
+</body>
+</html>

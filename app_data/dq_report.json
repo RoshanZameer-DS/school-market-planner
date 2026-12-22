@@ -1,0 +1,17 @@
+{
+  "schools": 226,
+  "coord_flags": {
+    "ok": 222,
+    "swapped": 2,
+    "outside_dubai": 1,
+    "missing": 1
+  },
+  "enrolment_rows": 2604,
+  "enrolment_years": [
+    2010,
+    2024
+  ],
+  "fee_matched": 199,
+  "osm_records": 295,
+  "osm_match_rate": 0.535
+}

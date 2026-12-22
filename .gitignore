@@ -1,0 +1,5 @@
+# Raw source files and the working database are never committed (reuse terms: source not altered, not redistributed)
+data/
+__pycache__/
+.pytest_cache/
+*.log
