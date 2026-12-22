@@ -246,7 +246,7 @@ $("c3").textContent = `But it could be ${k(endF[2])} or ${k(endF[3])}.`;
 $("c3s").textContent = "The range comes from how wrong our past forecasts were.";
 $("p-cov").textContent = `of ${fmt(D.rep.cases)} later outcomes landed inside our 80% range. Slightly too narrow, so read it as a floor on the real uncertainty.`;
 $("p-skill").textContent = `Three years out, the chosen method's error was about ${Math.round(D.rep.skill3 * 100)}% lower than "same as last year", tested on ${fmt(D.rep.rows)} past forecasts.`;
-const since = D.growth.filter(r => r.year >= 2019);
+const since = D.growth.filter(r => r.year >= 2020);  // rows are year-on-year changes, so this is 2019/20 to 2024/25
 const A = since.reduce((s, r) => s + r.continuing, 0), B = since.reduce((s, r) => s + r.entrants, 0), Xx = since.reduce((s, r) => s + r.exits, 0);
 const tot = A + B + Xx, shA = A / tot, shB = B / tot;
 $("h-split").textContent = `About ${Math.round(shA * 10)} in 10 added students came from schools that were already open.`;
