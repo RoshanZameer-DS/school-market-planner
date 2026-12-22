@@ -2,7 +2,9 @@
 
 Where is private-school enrolment growing in Dubai, who serves it, and how far should you trust the forecast?
 
-An interactive Streamlit app on open data: a community-level enrolment forecast with an honest backtest, a transparent opportunity score with a stability check, and a map. Independent portfolio project. **Not affiliated with, endorsed by, or built for any school, school group or authority.** Figures are estimates for illustration, not advice.
+**Live site:** https://roshanzameer-ds.github.io/school-market-planner/
+
+An interactive site (plus a Streamlit app) on open data: a community-level enrolment forecast with an honest backtest, a transparent opportunity score with a stability check, and a map. Independent portfolio project. **Not affiliated with, endorsed by, or built for any school, school group or authority.** Figures are estimates for illustration, not advice.
 
 ## What it does
 
