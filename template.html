@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>School Market Planner: where Dubai's private-school enrolment is growing</title>
+<meta name="description" content="A forecast of private-school enrolment in Dubai, tested against its own past, with a live shortlist, a zoomable school map and the limits stated.">
+<style>
+:root{--paper:#F1F4F2;--paper2:#E3EAE6;--ink:#15233B;--mute:#44546b;--rule:#C9D3CF;--blue:#1D4E89;--ochre:#B7860B;
+  --d-line:#8DB8EC;--d-ochre:#F0C23A;--d-mute:#A9B7CC;--nav:3rem;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+section,header{scroll-margin-top:var(--nav)}
+nav{position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:20;display:flex;align-items:center;gap:1.6rem;padding:0 clamp(1rem,4vw,3rem);
+  background:rgba(241,244,242,.82);-webkit-backdrop-filter:saturate(180%) blur(14px);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(21,35,59,.08);overflow-x:auto;white-space:nowrap}
+nav b{font-weight:650;font-size:.95rem;margin-right:auto;letter-spacing:-.01em}
+nav a{color:var(--mute);text-decoration:none;font-size:.88rem}
+nav a:hover{color:var(--ink)}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible,svg:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+@media(max-width:640px){nav b{display:none}}
+.pane{padding:clamp(4rem,12vh,9rem) clamp(1.25rem,6vw,6rem)}
+.pane>*{width:min(100%,1100px);margin-left:max(0px,calc((100% - 1100px)/2));margin-right:auto}
+.dark{background:var(--ink);color:var(--paper)}
+.tint{background:var(--paper2)}
+.big{font-size:clamp(2.3rem,7.2vw,6.4rem);font-weight:650;letter-spacing:-.035em;line-height:1.03;max-width:13em}
+.mid{font-size:clamp(1.8rem,4.4vw,3.6rem);font-weight:650;letter-spacing:-.028em;line-height:1.08;max-width:18em}
+.lead{font-size:clamp(1.05rem,1.7vw,1.4rem);color:var(--mute);max-width:34em;margin-top:1.4rem}
+.dark .lead{color:var(--d-mute)}
+.small{font-size:.9rem;color:var(--mute);max-width:60ch;margin-top:1.2rem}
+.dark .small{color:var(--d-mute)}
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.hero .name{font-size:1rem;font-weight:600;color:var(--mute);margin-bottom:1.6rem}
+.cue{margin-top:3rem;font-size:.95rem;color:var(--mute)}
+.stage{height:440vh;background:var(--ink);color:var(--paper)}
+.pin{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:calc(var(--nav) + clamp(.6rem,2vh,2rem)) clamp(1.25rem,6vw,6rem) clamp(1rem,3vh,2rem)}
+.caps{position:relative;min-height:clamp(8rem,25vh,11rem);max-width:1100px;width:100%;margin-inline:auto}
+.cap{position:absolute;inset:0 auto auto 0;opacity:0;transition:opacity .45s ease;max-width:30em}
+.cap.on{opacity:1}
+.cap b{display:block;font-size:clamp(1.5rem,min(4.4vw,7.5vh),3.5rem);font-weight:650;letter-spacing:-.03em;line-height:1.06}
+.cap span{display:block;margin-top:.6rem;font-size:clamp(.95rem,min(1.5vw,2.6vh),1.25rem);color:var(--d-mute)}
+.chart{flex:1;min-height:0;max-width:1100px;width:100%;margin-inline:auto}
+.chart svg{width:100%;height:100%;display:block}
+.lbl{fill:var(--paper);font-size:15px;font-weight:600}
+.proof{display:flex;flex-wrap:wrap;gap:2rem 4rem;align-items:flex-end;margin-top:2.4rem}
+.num{font-size:clamp(4rem,14vw,10rem);font-weight:650;letter-spacing:-.05em;line-height:.9;font-variant-numeric:tabular-nums}
+.num small{font-size:.4em;letter-spacing:-.02em}
+.proof p{max-width:24em;font-size:clamp(1.05rem,1.6vw,1.3rem);color:var(--mute)}
+.split{display:flex;height:clamp(3rem,8vw,5.5rem);border-radius:.35rem;overflow:hidden;margin-top:2.6rem;background:rgba(255,255,255,.08)}
+.split i{display:block;height:100%;width:0}
+.split .a{background:var(--d-line)}.split .b{background:var(--d-ochre)}
+.legend{display:flex;flex-wrap:wrap;gap:.6rem 2rem;margin-top:1rem;font-size:1rem}
+.legend b{font-weight:650}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:1rem 1.6rem;margin-top:2.2rem}
+.ctl label{display:block;font-size:.88rem;font-weight:600}
+.ctl output{font-weight:400;color:var(--mute);margin-left:.3rem}
+.ctl input[type=range]{width:100%;margin-top:.5rem;accent-color:var(--blue)}
+select{font:inherit;font-size:1rem;padding:.65rem 1rem;border-radius:.6rem;border:1px solid var(--rule);background:#fff;color:var(--ink);max-width:100%}
+.tw{overflow-x:auto;margin-top:1.8rem;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:46rem;font-variant-numeric:tabular-nums}
+th{font-size:.8rem;font-weight:600;color:var(--mute);text-align:right;padding:.6rem .8rem;border-bottom:1px solid var(--ink)}
+td{padding:.85rem .8rem;border-bottom:1px solid var(--rule);text-align:right;font-size:.98rem}
+th:nth-child(1),td:nth-child(1){text-align:left;width:2.6rem;color:var(--mute)}
+th:nth-child(2),td:nth-child(2){text-align:left}
+td:nth-child(2){font-weight:650;font-size:1.05rem}
+.mini{display:inline-block;width:4.2rem;height:.45rem;border-radius:1rem;background:var(--rule);vertical-align:middle;margin-right:.5rem;overflow:hidden}
+.mini i{display:block;height:100%;background:var(--blue)}
+.link{background:none;border:0;padding:0;font:inherit;font-size:.95rem;color:var(--blue);text-decoration:underline;cursor:pointer;margin-top:1.2rem}
+.mapbox{position:relative;margin-top:1.8rem;height:clamp(24rem,75vh,46rem);background:#EEF2F5;border-radius:.8rem;border:1px solid var(--rule);overflow:hidden}
+#gmap{position:absolute;inset:0}
+.mapbox .maplibregl-ctrl-group button{width:2.6rem;height:2.6rem}
+.key{display:flex;flex-wrap:wrap;gap:.5rem 1.4rem;margin-top:1rem;font-size:.92rem;color:var(--mute)}
+.key i{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;margin-right:.4rem;vertical-align:-.1rem;border:1px solid rgba(21,35,59,.5)}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--paper);padding:.55rem .8rem;border-radius:.5rem;font-size:.85rem;line-height:1.35;max-width:16rem;display:none}
+.mt{margin-top:2rem;min-width:32rem}
+.mt th{color:var(--d-mute);border-bottom-color:var(--d-mute)}
+.mt td{border-bottom-color:rgba(255,255,255,.14)}
+.mt tr.win td{font-weight:650}
+.mt th:nth-child(1),.mt td:nth-child(1){width:auto;color:inherit}
+.limits{list-style:none;padding:0;margin-top:2.4rem;display:grid;gap:1.5rem;max-width:44em}
+.limits li{font-size:clamp(1.02rem,1.6vw,1.25rem);line-height:1.45}
+.limits b{font-weight:650}
+.sent{font-size:clamp(1.4rem,3vw,2.15rem);line-height:1.25;font-weight:600;letter-spacing:-.02em;max-width:26em;margin-top:2rem}
+.cc{margin-top:1.4rem}
+.cc svg{width:100%;height:auto;display:block}
+.credit p{margin-top:1rem;max-width:62ch;font-size:1.02rem;color:var(--mute)}
+.credit b{color:var(--ink)}
+footer{padding:2.4rem clamp(1.25rem,6vw,6rem);background:var(--ink);color:var(--d-mute);font-size:.85rem}
+footer p{max-width:1100px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cap{transition:none}}
+</style>
+</head>
+<body>
+<nav aria-label="Sections"><b>School Market Planner</b><a href="#top">Story</a><a href="#shortlist">Shortlist</a><a href="#map">Map</a><a href="#communities">Communities</a><a href="#method">Method</a><a href="#data">Data</a></nav>
+
+<header class="pane hero" id="top">
+  <p class="name">School Market Planner</p>
+  <h1 class="big" id="h-hero"></h1>
+  <p class="lead">Where is that growing, and how far should you trust the forecast?</p>
+  <p class="cue">Keep scrolling. The chart builds as you go.</p>
+</header>
+
+<section class="stage" id="stage" aria-label="Enrolment history and forecast">
+  <div class="pin">
+    <div class="caps">
+      <div class="cap"><b id="c0"></b><span id="c0s"></span></div>
+      <div class="cap"><b id="c1"></b><span id="c1s"></span></div>
+      <div class="cap"><b id="c2"></b><span id="c2s"></span></div>
+      <div class="cap"><b id="c3"></b><span id="c3s"></span></div>
+    </div>
+    <div class="chart"><svg id="svg" viewBox="0 0 1000 520" role="img" aria-label="Line chart of private-school enrolment in Dubai from 2010 to 2024 with a dashed forecast to 2027 and a shaded 80 percent range"></svg></div>
+  </div>
+</section>
+
+<section class="pane">
+  <h2 class="mid">We tested the forecast on its own past before showing it.</h2>
+  <div class="proof"><div class="num" id="n-cov">0<small>%</small></div><p id="p-cov"></p></div>
+  <p class="lead" id="p-skill"></p>
+  <p class="small">Each past forecast used only the data available at that time. A method is chosen only if it beats "same as last year" by at least 5%.</p>
+</section>
+
+<section class="pane dark">
+  <h2 class="mid" id="h-split"></h2>
+  <div class="split" id="split" role="img" aria-label="Share of added students from schools already open and from new schools"><i class="a"></i><i class="b"></i></div>
+  <div class="legend"><span><b id="l-a"></b> from schools already open</span><span><b id="l-b"></b> from new schools</span></div>
+  <p class="small">Added students, 2019/20 to 2024/25. Schools that opened recently keep filling for years, so part of the first group is new-school ramp-up. The file lists schools open in 2024/25, so schools that closed earlier are missing and past growth may be slightly overstated.</p>
+</section>
+
+<section class="pane" id="shortlist">
+  <h2 class="mid">Where to look first, if you were opening a premium school.</h2>
+  <p class="lead">A screening list, not a verdict. Move the sliders to say what matters to you; the ranking updates. The last column is how often a community stays in the top five when the priorities are shuffled 1,000 times, so low means the ranking depends on what you care about.</p>
+  <div class="ctl" id="ctl"></div>
+  <div class="tw"><table id="tbl"></table></div>
+  <button class="link" id="csv" type="button">Download the full ranking (CSV)</button>
+  <p class="small">Each part is a percentile rank among the communities; unknown values count as neutral. Growth is the compound annual rate to 2027/28. A dash in organic growth means fewer than three schools existed in both 2019 and 2024.</p>
+</section>
+
+<section class="pane tint" id="map">
+  <h2 class="mid">Every school, by rating and size.</h2>
+  <p class="lead">Dark means a better inspection rating, bigger means more students. Names are removed. Scroll or pinch to zoom, drag to pan, or pick a community to zoom to it. Hover a dot for details. Click a school, or anywhere on the map, to open that spot in Google Maps.</p>
+  <div class="ctl"><div><label for="mapsel">Zoom to a community</label><select id="mapsel"></select></div></div>
+  <div class="mapbox"><div id="gmap" aria-label="Map of private schools in Dubai, sized by enrolment and shaded by inspection rating"></div></div>
+  <div class="key" id="mapkey"></div>
+  <p class="small" id="mapnote"></p>
+</section>
+
+<section class="pane" id="communities">
+  <h2 class="mid">Pick any community.</h2>
+  <div class="ctl"><div><label for="csel">Community</label><select id="csel"></select></div></div>
+  <p class="sent" id="csent"></p>
+  <div class="cc"><svg id="csvg" viewBox="0 0 1000 420" role="img" aria-label="Enrolment history and forecast for the selected community"></svg></div>
+  <p class="small" id="cnote"></p>
+</section>
+
+<section class="pane dark" id="method">
+  <h2 class="mid">How good is the forecast, and what it cannot tell you.</h2>
+  <p class="lead" id="m-lead"></p>
+  <div class="tw"><table class="mt" id="mt"></table></div>
+  <p class="small">Scaled error (lower is better; 1.0 equals the typical one-year change). The chosen method blends a community's own growth with the city's, and is only picked if it beats "same as last year" by at least 5%.</p>
+  <ul class="limits" id="limits"></ul>
+</section>
+
+<section class="pane credit" id="data">
+  <h2 class="mid">Data and credits.</h2>
+  <p><b>Source.</b> School, enrolment, inspection-rating and fee data from the Knowledge and Human Development Authority (KHDA) Dubai private-schools open data, November 2025 release. Used under the authority's open-data terms for non-profit purposes; the original data is not altered.</p>
+  <p><b>Map data.</b> Street map by OpenFreeMap and OpenMapTiles, drawn with the MapLibre library; map data by OpenStreetMap contributors (ODbL), which was also used to cross-check school locations. These load only when you scroll to the map. Clicking the map opens Google Maps in a new tab.</p>
+  <p><b>Privacy.</b> This page and its data hold no school names, contact details or principal names; schools are anonymous IDs. Their locations are real, so opening one in Google Maps shows which school it is.</p>
+  <p><b>Independent project.</b> Not affiliated with, endorsed by, or built for any school, school group or authority. Figures are estimates for illustration, not advice.</p>
+</section>
+<footer><p>School Market Planner. Independent portfolio project.</p></footer>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const D = __DATA__;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-US");
+const k = n => (Math.round(n / 1000) * 1000).toLocaleString("en-US");
+const yy = y => `${y}/${String(y + 1).slice(2)}`;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const hist = D.city.series, fc = D.city.fc;
+const lastH = hist[hist.length - 1], endF = fc[fc.length - 1];
+const firstY = hist[0][0], lastY = endF[0];
+
+/*SCORE*/
+const WKEYS = ["demand", "organic", "price", "gap", "room"];
+function avgRank(v) {
+  const idx = v.map((x, i) => [x, i]).filter(p => p[0] !== null).sort((a, b) => a[0] - b[0]);
+  const n = idx.length, out = v.map(() => null);
+  for (let i = 0; i < n;) { let j = i; while (j + 1 < n && idx[j + 1][0] === idx[i][0]) j++; const r = (i + j) / 2 + 1; for (let q = i; q <= j; q++) out[idx[q][1]] = r / n; i = j + 1; }
+  return out;
+}
+const pct = (v, hib) => avgRank(v).map(x => x === null ? 0.5 : (hib ? x : 1 - x + 1 / v.length));
+function scoreAll(C, w) {
+  const comp = {demand: pct(C.map(c => c.growth), true), organic: pct(C.map(c => c.organic), true), price: pct(C.map(c => c.fee), true),
+                gap: pct(C.map(c => c.gap), true), room: pct(C.map(c => c.rivals), false)};
+  const sw = WKEYS.reduce((s, q) => s + w[q], 0);
+  const rows = C.map((c, i) => ({c, score: Math.round(WKEYS.reduce((s, q) => s + comp[q][i] * w[q], 0) / sw * 1000) / 1000}));
+  rows.forEach(r => r.rank = 1 + rows.filter(o => o.score > r.score).length);
+  return rows.sort((a, b) => a.rank - b.rank);
+}
+/*ENDSCORE*/
+
+/*VIEW*/
+const gmapsURL = (lat, lon) => `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(5)},${lon.toFixed(5)}&hl=en`;
+const EN = ["coalesce", ["get", "name_en"], ["get", "name:latin"], ["get", "name"]];  // English first, never Arabic unless nothing else exists
+const englishLayers = layers => layers.filter(l => l.type === "symbol" && /name/.test(JSON.stringify((l.layout || {})["text-field"] || ""))).map(l => l.id);
+/*ENDVIEW*/
+
+/* chart builder, shared by the pinned chart and the community picker */
+function niceScale(maxv) {
+  const steps = [500, 1000, 2000, 2500, 5000, 10000, 20000, 25000, 50000, 100000, 200000];
+  const step = steps.find(s => maxv / s <= 4) || 200000;
+  return {step, ymax: Math.ceil(maxv * 1.05 / step) * step};
+}
+function chartSVG(o) {
+  const W = 1000, H = o.h || 520, P = {l: 60, r: 24, t: 16, b: 34};
+  const X = y => P.l + (y - firstY) / (lastY - firstY) * (W - P.l - P.r), Y = v => P.t + (1 - v / o.ymax) * (H - P.t - P.b);
+  const c = o.dark ? {grid: "#2c3d5c", tick: "#A9B7CC", line: "#8DB8EC", oc: "#F0C23A", band: "rgba(240,194,58,.26)"}
+                   : {grid: "#C9D3CF", tick: "#44546b", line: "#1D4E89", oc: "#B7860B", band: "rgba(232,184,32,.30)"};
+  const s = o.series, f = o.fc, last = s[s.length - 1];
+  const pts = a => a.map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`);
+  let grid = "";
+  for (let v = 0; v <= o.ymax + 1; v += o.step) grid += `<line x1="${P.l}" x2="${W - P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${c.grid}"/><text x="${P.l - 10}" y="${Y(v) + 4}" text-anchor="end" font-size="13" fill="${c.tick}">${v >= 1000 ? v / 1000 + "k" : v}</text>`;
+  for (const y of [2010, 2015, 2020, 2025]) grid += `<text x="${X(y)}" y="${H - 8}" text-anchor="middle" font-size="13" fill="${c.tick}">${y}</text>`;
+  const band = pts([[last[0], last[1]], ...f.map(r => [r[0], r[3]])]).concat(pts([...f.map(r => [r[0], r[2]])].reverse()), pts([last])).join(" ");
+  const inner = `<polygon points="${band}" fill="${c.band}"/><path d="M${pts(s).join(" L")}" fill="none" stroke="${c.line}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<path d="M${pts([last, ...f]).join(" L")}" fill="none" stroke="${c.oc}" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/>`;
+  const html = o.anim ? `<defs><clipPath id="cp"><rect id="cr" x="0" y="0" width="0" height="${H}"/></clipPath></defs>${grid}<g clip-path="url(#cp)">${inner}</g><circle id="dot" r="7" fill="#F1F4F2" stroke="#15233B" stroke-width="3"/><text id="dl" class="lbl"></text>` : grid + inner;
+  return {html, X, Y};
+}
+
+/* copy generated from the data, never typed */
+$("h-hero").textContent = `Dubai's private schools enrol ${fmt(lastH[1])} students.`;
+$("c0").textContent = `${hist.length} years of enrolment.`;
+$("c0s").textContent = `From ${fmt(hist[0][1])} students in ${yy(firstY)}.`;
+const g = D.growth.filter(r => r.year >= 2020).map(r => ({y: r.year, t: r.continuing + r.entrants + r.exits}));
+const rec = g.slice().sort((a, b) => b.t - a.t).slice(0, 2);
+const recY = rec.map(r => r.y).sort();
+$("c1").textContent = "A dip in 2020, then two record years.";
+$("c1s").textContent = `${yy(recY[0])} and ${yy(recY[1])} each added about ${k(Math.min(...rec.map(r => r.t)))} students.`;
+$("c2").textContent = `About ${k(endF[1])} by ${yy(lastY)}.`;
+$("c2s").textContent = "Our best estimate, from a method that beat the naive guess in past tests.";
+$("c3").textContent = `But it could be ${k(endF[2])} or ${k(endF[3])}.`;
+$("c3s").textContent = "The range comes from how wrong our past forecasts were.";
+$("p-cov").textContent = `of ${fmt(D.rep.cases)} later outcomes landed inside our 80% range. Slightly too narrow, so read it as a floor on the real uncertainty.`;
+$("p-skill").textContent = `Three years out, the chosen method's error was about ${Math.round(D.rep.skill3 * 100)}% lower than "same as last year", tested on ${fmt(D.rep.rows)} past forecasts.`;
+const since = D.growth.filter(r => r.year >= 2019);
+const A = since.reduce((s, r) => s + r.continuing, 0), B = since.reduce((s, r) => s + r.entrants, 0), Xx = since.reduce((s, r) => s + r.exits, 0);
+const tot = A + B + Xx, shA = A / tot, shB = B / tot;
+$("h-split").textContent = `About ${Math.round(shA * 10)} in 10 added students came from schools that were already open.`;
+$("l-a").textContent = `${Math.round(shA * 100)}%`; $("l-b").textContent = `${Math.round(shB * 100)}%`;
+
+/* pinned chart */
+const st = chartSVG({series: hist, fc, dark: true, ymax: 700000, step: 200000, anim: true});
+$("svg").innerHTML = st.html;
+const all = [...hist, ...fc.map(r => [r[0], r[1]])];
+const at = y => { const i = Math.min(all.length - 2, Math.max(0, Math.floor(y - firstY))); const a = all[i], b = all[i + 1]; return a[1] + (b[1] - a[1]) * clamp(y - a[0]); };
+const caps = [...document.querySelectorAll(".cap")], stage = $("stage");
+function draw(yr) {
+  $("cr").setAttribute("width", st.X(yr));
+  const v = at(yr), x = st.X(yr), y = st.Y(v), dl = $("dl"), left = yr < firstY + 3;
+  $("dot").setAttribute("cx", x); $("dot").setAttribute("cy", y);
+  dl.textContent = (yr > lastH[0] + 0.05 ? "about " : "") + `${yy(Math.min(Math.floor(yr + 1e-6), lastY))}  ${fmt(v)}`;
+  dl.setAttribute("x", x + (left ? 14 : -14)); dl.setAttribute("y", y - 14); dl.setAttribute("text-anchor", left ? "start" : "end");
+  const s = yr < 2019 ? 0 : yr < 2024.3 ? 1 : yr < 2026.4 ? 2 : 3;
+  caps.forEach((c, i) => c.classList.toggle("on", i === s));
+}
+function stageYear() {
+  if (reduce) return lastY;
+  const r = stage.getBoundingClientRect();
+  return firstY + clamp(-r.top / (r.height - innerHeight) / 0.92) * (lastY - firstY);
+}
+const prog = el => { const r = el.getBoundingClientRect(); return reduce ? 1 : clamp((innerHeight * 0.92 - r.top) / (innerHeight * 0.55)); };
+function frame() {
+  draw(stageYear());
+  $("n-cov").firstChild.nodeValue = Math.round(D.rep.coverage * 100 * prog($("n-cov")));
+  const p = prog($("split"));
+  $("split").children[0].style.width = shA * 100 * p + "%"; $("split").children[1].style.width = shB * 100 * p + "%";
+}
+let tick = false;
+const onScroll = () => { if (!tick) { tick = true; requestAnimationFrame(() => { tick = false; frame(); }); } };
+addEventListener("scroll", onScroll, {passive: true}); addEventListener("resize", onScroll);
+
+/* shortlist */
+const LAB = {demand: "Forecast demand", organic: "Organic growth", price: "Fee headroom", gap: "Quality gap", room: "Few premium rivals"};
+const DEF = {demand: 6, organic: 4, price: 4, gap: 3, room: 3};
+const W = {...DEF};
+$("ctl").innerHTML = WKEYS.map(q => `<div><label for="w-${q}">${LAB[q]}<output id="o-${q}">${DEF[q]}</output></label><input id="w-${q}" type="range" min="0" max="20" value="${DEF[q]}"></div>`).join("");
+const pc = v => v === null ? "-" : (v * 100).toFixed(1) + "%";
+let ranked = [];
+function renderShort() {
+  const sum = WKEYS.reduce((s, q) => s + W[q], 0);
+  if (!sum) { $("tbl").innerHTML = "<caption>Give at least one priority a weight above zero.</caption>"; return; }
+  ranked = scoreAll(D.comms, W);
+  $("tbl").innerHTML = `<thead><tr><th>#</th><th>Community</th><th>Students now</th><th>Forecast growth</th><th>Organic growth</th><th>Median fee (AED)</th><th>Quality gap</th><th>Score</th><th>Stays top five</th></tr></thead><tbody>` +
+    ranked.slice(0, 15).map(r => { const c = r.c; return `<tr><td>${r.rank}</td><td>${c.name}</td><td>${fmt(c.students)}</td><td>${pc(c.growth)}</td><td>${pc(c.organic)}</td><td>${c.fee === null ? "-" : fmt(c.fee)}</td>` +
+      `<td><span class="mini"><i style="width:${(c.gap || 0) * 100}%"></i></span>${c.gap === null ? "-" : c.gap.toFixed(2)}</td><td><span class="mini"><i style="width:${r.score * 100}%"></i></span>${r.score.toFixed(2)}</td><td>${Math.round(c.top5 * 100)}%</td></tr>`; }).join("") + "</tbody>";
+}
+WKEYS.forEach(q => $("w-" + q).addEventListener("input", e => { W[q] = +e.target.value; $("o-" + q).textContent = W[q]; renderShort(); }));
+$("csv").addEventListener("click", () => {
+  const head = ["rank", "community", "students_2024", "forecast_growth_pct_per_yr", "organic_growth_pct_per_yr", "median_fee_aed", "quality_gap", "score", "stays_top5_pct"];
+  const rows = ranked.map(r => [r.rank, r.c.name, r.c.students, (r.c.growth * 100).toFixed(2), r.c.organic === null ? "" : (r.c.organic * 100).toFixed(2), r.c.fee === null ? "" : r.c.fee, r.c.gap === null ? "" : r.c.gap.toFixed(3), r.score, Math.round(r.c.top5 * 100)]);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([[head, ...rows].map(r => r.join(",")).join("\n")], {type: "text/csv"})); a.download = "community_ranking.csv"; a.click();
+});
+renderShort();
+
+/* school map: MapLibre with OpenFreeMap streets, loaded only when the map is near the screen */
+const RAT = {"Outstanding": "#0C2D5C", "Very good": "#1D4E89", "Good": "#5A87BE", "Acceptable": "#B0C8E1", "Not rated": "#969696"};
+const S = D.schools, tip = $("tip");
+const LIB = "https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.";
+const boundsOf = a => [[Math.min(...a.map(s => s.lo)), Math.min(...a.map(s => s.la))], [Math.max(...a.map(s => s.lo)), Math.max(...a.map(s => s.la))]];
+const names = D.comms.map(c => c.name).sort();
+let map, ready = false;
+function focusCommunity() {
+  if (!ready) return;
+  const v = $("mapsel").value, mine = v ? S.filter(s => s.c === v) : S;
+  const op = v ? ["case", ["==", ["get", "c"], v], 0.92, 0.12] : 0.92;
+  map.setPaintProperty("schools", "circle-opacity", op); map.setPaintProperty("schools", "circle-stroke-opacity", op);
+  if (mine.length) map.fitBounds(boundsOf(mine), {padding: 50, maxZoom: 15, duration: reduce ? 0 : 700});
+}
+const mapFail = () => { $("mapnote").textContent = "The street map could not load. Check your connection and reload the page."; };
+function startMap() {
+  const css = document.createElement("link"); css.rel = "stylesheet"; css.href = LIB + "css"; css.integrity = "sha384-MinO0mNliZ3vwppuPOUnGa+iq619pfMhLVUXfC4LHwSCvF9H+6P/KO4Q7qBOYV5V"; css.crossOrigin = "anonymous";
+  const js = document.createElement("script"); js.src = LIB + "js"; js.integrity = "sha384-SYKAG6cglRMN0RVvhNeBY0r3FYKNOJtznwA0v7B5Vp9tr31xAHsZC0DqkQ/pZDmj"; js.crossOrigin = "anonymous";
+  js.onerror = mapFail; js.onload = buildMap;
+  document.head.append(css, js);
+}
+function buildMap() {
+  try {
+    map = new maplibregl.Map({container: "gmap", style: "https://tiles.openfreemap.org/styles/liberty", bounds: boundsOf(S), fitBoundsOptions: {padding: 30},
+      doubleClickZoom: false, dragRotate: false, pitchWithRotate: false, cooperativeGestures: matchMedia("(pointer: coarse)").matches});
+  } catch (e) { mapFail(); return; }
+  map.touchZoomRotate.disableRotation();
+  map.addControl(new maplibregl.NavigationControl({showCompass: false}));
+  map.on("load", () => {
+    englishLayers(map.getStyle().layers).forEach(id => map.setLayoutProperty(id, "text-field", EN));
+    map.addSource("schools", {type: "geojson", data: {type: "FeatureCollection", features: S.map(s => (
+      {type: "Feature", properties: s, geometry: {type: "Point", coordinates: [s.lo, s.la]}}))}});
+    const size = f => ["*", f, ["+", 2.4, ["*", 0.13, ["sqrt", ["get", "e"]]]]];
+    map.addLayer({id: "schools", type: "circle", source: "schools", layout: {"circle-sort-key": ["-", 0, ["get", "e"]]},
+      paint: {"circle-radius": ["interpolate", ["linear"], ["zoom"], 10, size(0.8), 15, size(1.5)],
+        "circle-color": ["match", ["get", "r"], ...Object.entries(RAT).slice(0, 4).flat(), RAT["Not rated"]],
+        "circle-opacity": 0.92, "circle-stroke-color": "#15233B", "circle-stroke-width": 1}});
+    map.on("mousemove", "schools", e => {
+      const s = e.features[0].properties; map.getCanvas().style.cursor = "pointer";
+      tip.textContent = `School ${s.id}, ${s.c}\n${s.cur}, ${s.r}\n${fmt(s.e)} students`; tip.style.whiteSpace = "pre-line"; tip.style.display = "block";
+      tip.style.left = Math.min(e.originalEvent.clientX + 14, innerWidth - 250) + "px"; tip.style.top = (e.originalEvent.clientY + 14) + "px";
+    });
+    map.on("mouseleave", "schools", () => { map.getCanvas().style.cursor = ""; tip.style.display = "none"; });
+    map.on("click", e => {  // MapLibre does not fire click after a drag
+      const f = map.queryRenderedFeatures(e.point, {layers: ["schools"]})[0];
+      const [lon, lat] = f ? f.geometry.coordinates : [e.lngLat.lng, e.lngLat.lat];
+      tip.style.display = "none"; window.open(gmapsURL(lat, lon), "_blank", "noopener");
+    });
+    ready = true; focusCommunity();
+  });
+}
+$("mapkey").innerHTML = Object.entries(RAT).map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("") + "<span>Dot size shows enrolment</span>";
+$("mapnote").textContent = `${S.length} schools with usable coordinates are shown on the map.`;
+$("mapsel").innerHTML = `<option value="">All communities</option>` + names.map(n => `<option>${n}</option>`).join("");
+$("mapsel").addEventListener("change", focusCommunity);
+new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); startMap(); } }, {rootMargin: "400px"}).observe($("map"));
+
+/* communities */
+const rankOf = Object.fromEntries(scoreAll(D.comms, DEF).map(r => [r.c.name, r.rank]));
+$("csel").innerHTML = names.map(n => `<option>${n}</option>`).join("");
+$("csel").value = D.comms[0].name;
+function renderComm() {
+  const c = D.comms.find(x => x.name === $("csel").value), sc = niceScale(Math.max(...c.fc.map(r => r[3]), ...c.series.map(r => r[1])));
+  $("csent").textContent = `${c.name} has ${fmt(c.students)} students in ${c.schools} school${c.schools === 1 ? "" : "s"}. Forecast growth is ${(c.growth * 100).toFixed(1)}% a year, and ${Math.round(c.newShare * 100)}% of today's students are in schools that were not in the 2019 data.`;
+  $("csvg").innerHTML = chartSVG({series: c.series, fc: c.fc, dark: false, h: 420, ymax: sc.ymax, step: sc.step}).html;
+  $("cnote").textContent = `Rank ${rankOf[c.name]} of ${D.comms.length} on the default priorities. ${c.fee === null ? "No fee data." : "Median fee " + fmt(c.fee) + " AED."} ${c.rivals} premium-priced school${c.rivals === 1 ? "" : "s"}. Dashed line is the forecast, shaded band the 80% range. Small communities are noisy, so wide ranges are the honest answer.`;
+}
+$("csel").addEventListener("change", renderComm); renderComm();
+
+/* method */
+const MN = {naive: "Same as last year", cagr5: "Last five years' growth continues", shrunk: "Half own growth, half city growth", holt: "Damped trend"};
+const hz = [1, 2, 3];
+$("m-lead").textContent = `Four fixed methods were tested on ${fmt(D.rep.rows)} past forecasts, one to three years ahead, each using only data available at the time. The 80% range caught ${Math.round(D.rep.coverage * 100)}% of ${fmt(D.rep.cases)} later outcomes it was not fitted on: slightly too narrow.`;
+$("mt").innerHTML = `<thead><tr><th>Method</th>${hz.map(h => `<th>${h} year${h > 1 ? "s" : ""} ahead</th>`).join("")}</tr></thead><tbody>` +
+  Object.keys(MN).map(m => `<tr class="${m === D.rep.champion ? "win" : ""}"><td>${MN[m]}${m === D.rep.champion ? " (chosen)" : ""}</td>${hz.map(h => `<td>${D.bt.find(r => r.m === m && r.h === h).mase.toFixed(2)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+$("limits").innerHTML = [
+  "<b>Served demand, not unmet demand.</b> The data has enrolment, not waiting lists or seat capacity.",
+  `<b>Most growth came from schools already open</b> (about ${Math.round(shA * 10)} in 10 added students since 2019), but recently opened schools keep filling for years, so some of that is new-school ramp-up.`,
+  "<b>The 2020 dip and the 2022 to 2024 rebound are in the training window,</b> so recent growth may flatter the trend.",
+  "<b>Fees</b> are the average of published grade fees for 2024/25; schools without a match count as unknown.",
+  "<b>Closed schools are missing.</b> The file lists schools open in 2024/25, so past totals may be slightly understated and past growth overstated.",
+  "<b>Term-split years</b> use the autumn count.",
+  "<b>The ranking is a heuristic.</b> Its stability column shows how much the answer moves with your priorities; it is not a validated prediction."
+].map(t => `<li>${t}</li>`).join("");
+
+frame();
+</script>
+</body>
+</html>
